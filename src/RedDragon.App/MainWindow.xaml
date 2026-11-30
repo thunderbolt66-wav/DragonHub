@@ -17,7 +17,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="260" MinWidth="240" MaxWidth="320" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -32,82 +32,100 @@
                 </Grid.RowDefinitions>
 
                 <!-- Brand Identity -->
-                <Border Grid.Row="0" Padding="18,18,16,16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Padding="20,20,18,18" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="28" Height="28" CornerRadius="4" Background="{StaticResource AccentRedSubtleBrush}"
-                                BorderBrush="{StaticResource AccentRedBrush}" BorderThickness="1" Margin="0,0,10,0">
+                        <Border Width="34" Height="34" CornerRadius="6" Background="{StaticResource AccentRedSubtleBrush}"
+                                BorderBrush="{StaticResource AccentRedBrush}" BorderThickness="1.2" Margin="0,0,12,0">
                             <!-- Minimal geometric dragon-wing / keycap mark -->
                             <Path Data="M 7,20 L 11,8 L 16,14 L 21,8 L 21,20 L 17,20 L 17,15 L 14,18 L 11,15 L 11,20 Z"
-                                  Fill="{StaticResource AccentRedBrush}" Stretch="Uniform" Margin="5" />
+                                  Fill="{StaticResource AccentRedBrush}" Stretch="Uniform" Margin="6" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="RED DRAGON" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock Text="COMMAND CENTER" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="RED DRAGON" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="COMMAND CENTER" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Primary Navigation -->
-                <StackPanel Grid.Row="1" Margin="0,12,0,0">
-                    <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="20,4,12,6" />
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,16,0,12">
+                        <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="20,4,12,10" />
 
-                    <RadioButton x:Name="NavStudio" Style="{StaticResource NavItemStyle}" IsChecked="True" Checked="Nav_Checked">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="M 2,4 H 20 V 14 H 2 Z M 5,7 H 8 V 9 H 5 Z M 10,7 H 13 V 9 H 10 Z M 15,7 H 17 V 9 H 15 Z M 7,11 H 15 V 12.5 H 7 Z"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                  Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Lighting Studio" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
+                        <RadioButton x:Name="NavStudio" Style="{StaticResource NavItemStyle}" IsChecked="True" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M 2,4 H 20 V 14 H 2 Z M 5,7 H 8 V 9 H 5 Z M 10,7 H 13 V 9 H 10 Z M 15,7 H 17 V 9 H 15 Z M 7,11 H 15 V 12.5 H 7 Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Lighting Studio" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="61-Key Interactive RGB Canvas" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
 
-                    <RadioButton x:Name="NavPresets" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="M 3,3 H 9 V 9 H 3 Z M 13,3 H 19 V 9 H 13 Z M 3,13 H 9 V 19 H 3 Z M 13,13 H 19 V 19 H 13 Z"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                  Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Presets" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
+                        <RadioButton x:Name="NavPresets" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M 3,3 H 9 V 9 H 3 Z M 13,3 H 19 V 9 H 13 Z M 3,13 H 9 V 19 H 3 Z M 13,13 H 19 V 19 H 13 Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Presets Library" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="59 Official &amp; Dynamic Effects" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
 
-                    <RadioButton x:Name="NavProfiles" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="M 4,3 H 18 V 19 H 4 Z M 7,7 H 15 V 9 H 7 Z M 7,12 H 15 V 14 H 7 Z"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                  Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Profiles" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
+                        <RadioButton x:Name="NavProfiles" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M 4,3 H 18 V 19 H 4 Z M 7,7 H 15 V 9 H 7 Z M 7,12 H 15 V 14 H 7 Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Profiles" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="Custom Configs &amp; Backups" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
 
-                    <RadioButton x:Name="NavDevice" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="M 11,2 L 13,2 L 13.5,4.2 C 14.3,4.5 15,4.9 15.6,5.5 L 17.7,4.7 L 18.7,6.4 L 17,7.9 C 17.2,8.6 17.2,9.4 17,10.1 L 18.7,11.6 L 17.7,13.3 L 15.6,12.5 C 15,13.1 14.3,13.5 13.5,13.8 L 13,16 L 11,16 L 10.5,13.8 C 9.7,13.5 9,13.1 8.4,12.5 L 6.3,13.3 L 5.3,11.6 L 7,10.1 C 6.8,9.4 6.8,8.6 7,7.9 L 5.3,6.4 L 6.3,4.7 L 8.4,5.5 C 9,4.9 9.7,4.5 10.5,4.2 Z M 12,6.5 A 2.5,2.5 0 1 0 12,11.5 A 2.5,2.5 0 1 0 12,6.5 Z"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                  Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Device &amp; Settings" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
-                </StackPanel>
+                        <RadioButton x:Name="NavDevice" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M 11,2 L 13,2 L 13.5,4.2 C 14.3,4.5 15,4.9 15.6,5.5 L 17.7,4.7 L 18.7,6.4 L 17,7.9 C 17.2,8.6 17.2,9.4 17,10.1 L 18.7,11.6 L 17.7,13.3 L 15.6,12.5 C 15,13.1 14.3,13.5 13.5,13.8 L 13,16 L 11,16 L 10.5,13.8 C 9.7,13.5 9,13.1 8.4,12.5 L 6.3,13.3 L 5.3,11.6 L 7,10.1 C 6.8,9.4 6.8,8.6 7,7.9 L 5.3,6.4 L 6.3,4.7 L 8.4,5.5 C 9,4.9 9.7,4.5 10.5,4.2 Z M 12,6.5 A 2.5,2.5 0 1 0 12,11.5 A 2.5,2.5 0 1 0 12,6.5 Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Device &amp; Settings" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="USB Telemetry &amp; Polling Rate" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- Onboard Slot + Hardware Status Footer -->
-                <Border Grid.Row="2" Padding="14" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
+                <Border Grid.Row="2" Padding="16,14" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
                         Background="#121418">
                     <StackPanel>
-                        <TextBlock Text="ONBOARD MEMORY SLOT" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,6" />
-                        <UniformGrid Columns="3" Margin="0,0,0,12">
-                            <ToggleButton x:Name="SlotP1Btn" Content="P1" Style="{StaticResource ToggleChipStyle}" Margin="0,0,3,0" IsChecked="True" Click="SlotButton_Click" Tag="0" />
+                        <TextBlock Text="ONBOARD MEMORY SLOT" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8" />
+                        <UniformGrid Columns="3" Margin="0,0,0,14">
+                            <ToggleButton x:Name="SlotP1Btn" Content="P1" Style="{StaticResource ToggleChipStyle}" Margin="0,0,4,0" IsChecked="True" Click="SlotButton_Click" Tag="0" />
                             <ToggleButton x:Name="SlotP2Btn" Content="P2" Style="{StaticResource ToggleChipStyle}" Margin="2,0,2,0" Click="SlotButton_Click" Tag="1" />
-                            <ToggleButton x:Name="SlotP3Btn" Content="P3" Style="{StaticResource ToggleChipStyle}" Margin="3,0,0,0" Click="SlotButton_Click" Tag="2" />
+                            <ToggleButton x:Name="SlotP3Btn" Content="P3" Style="{StaticResource ToggleChipStyle}" Margin="4,0,0,0" Click="SlotButton_Click" Tag="2" />
                         </UniformGrid>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <Ellipse x:Name="RailStatusDot" Width="8" Height="8" Fill="{StaticResource StatusDisconnectedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock x:Name="RailDeviceTitle" Text="Redragon K630 RGB" FontSize="12" FontWeight="SemiBold" />
-                        </StackPanel>
-                        <TextBlock x:Name="RailDeviceSub" Text="Searching USB HID..." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
-                                   FontFamily="{StaticResource MonoFont}" Margin="16,0,0,8" />
+                        <Border Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,4">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <Ellipse x:Name="RailStatusDot" Width="9" Height="9" Fill="{StaticResource StatusDisconnectedBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="RailDeviceTitle" Text="Redragon K630 RGB" FontSize="12.5" FontWeight="Bold" />
+                                </StackPanel>
+                                <TextBlock x:Name="RailDeviceSub" Text="Searching USB HID..." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontFamily="{StaticResource MonoFont}" Margin="18,0,0,0" />
+                            </StackPanel>
+                        </Border>
 
                         <Button x:Name="RailReconnectBtn" Content="Reconnect Device" Style="{StaticResource SecondaryButtonStyle}"
-                                Height="28" FontSize="11.5" Click="Reconnect_Click" Visibility="Collapsed" />
+                                Height="30" FontSize="12" Click="Reconnect_Click" Visibility="Collapsed" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>

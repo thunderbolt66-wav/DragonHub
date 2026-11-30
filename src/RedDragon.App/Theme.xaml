@@ -175,18 +175,18 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="8,2" />
+        <Setter Property="Margin" Value="10,4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="10,9">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,11">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="3.5" />
+                                <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="indicator" Grid.Column="0" Background="Transparent" CornerRadius="1.5" Height="16" VerticalAlignment="Center" />
+                            <Border x:Name="indicator" Grid.Column="0" Background="Transparent" CornerRadius="1.5" Height="22" VerticalAlignment="Center" />
                             <ContentPresenter Grid.Column="2" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
