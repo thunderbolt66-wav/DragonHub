@@ -9,11 +9,9 @@
 
 ---
 
-## 🎬 Promotional Video
+## 🎬 Application Overview & Showcase
 
-https://github.com/user-attachments/assets/promo_video.mp4
-
-*(Watch the full 1080p promotional video included in `docs/promo_video.mp4` showcasing real hardware features and lighting modes)*
+![Red Dragon Command Center Showcase](docs/promo_preview.gif)
 
 ---
 
