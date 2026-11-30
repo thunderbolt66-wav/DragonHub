@@ -1,0 +1,23 @@
+<Window x:Class="RedDragon.App.Dialogs.TextPromptDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="400" Height="185" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" WindowStyle="SingleBorderWindow"
+        Background="{StaticResource BgBaseBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="PromptLabel" Grid.Row="0" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <TextBox x:Name="InputBox" Grid.Row="1" Style="{StaticResource DarkTextBoxStyle}" Height="32" FontSize="13" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Width="82" Margin="0,0,8,0" Click="Cancel_Click" IsCancel="True" />
+            <Button x:Name="ConfirmButton" Content="Save" Style="{StaticResource PrimaryButtonStyle}" Width="88" Click="Ok_Click" IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</Window>

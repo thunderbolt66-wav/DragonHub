@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+*.lnk
+capture_*.ps1
+take_*.ps1
+inspect_*.ps1
+find_*.ps1
+snap_*.ps1
+make_*.py
+render_*.py
