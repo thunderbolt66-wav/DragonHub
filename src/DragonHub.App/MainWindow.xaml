@@ -43,10 +43,16 @@
                             <TextBlock x:Name="K630StatusPillText" Text="K630: Checking..." FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="EvoFoxStatusPill" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,12,0">
+                    <Border x:Name="EvoFoxStatusPill" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="EvoFoxStatusDot" Width="8" Height="8" Fill="{StaticResource StatusDisconnectedBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="EvoFoxStatusPillText" Text="EvoFox Blaze: Checking..." FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="ControllerStatusPill" Visibility="Collapsed" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="ControllerStatusDot" Width="8" Height="8" Fill="{StaticResource StatusConnectedBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ControllerStatusPillText" Text="Controller: Connected" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
                     </Border>
                     <Button x:Name="RefreshAllDevicesBtn" Content="Refresh Devices" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshAllDevices_Click" Padding="12,5" FontSize="11.5"/>

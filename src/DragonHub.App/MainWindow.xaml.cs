@@ -352,7 +352,38 @@ namespace DragonHub.App
             SetFooter("Scanning USB HID devices...");
             await _k630.ConnectAsync();
             await _evofox.ConnectAsync();
+            UpdateControllerHeaderPill();
             SetFooter("Device scan complete.");
+        }
+
+        private void UpdateControllerHeaderPill()
+        {
+            try
+            {
+                int connectedSlot = -1;
+                for (uint i = 0; i < 4; i++)
+                {
+                    if (XInputNative.XInputGetState(i, out _) == XInputNative.ERROR_SUCCESS)
+                    {
+                        connectedSlot = (int)i;
+                        break;
+                    }
+                }
+
+                if (connectedSlot >= 0)
+                {
+                    ControllerStatusPill.Visibility = Visibility.Visible;
+                    ControllerStatusPillText.Text = $"Controller: Connected (P{connectedSlot + 1})";
+                }
+                else
+                {
+                    ControllerStatusPill.Visibility = Visibility.Collapsed;
+                }
+            }
+            catch
+            {
+                ControllerStatusPill.Visibility = Visibility.Collapsed;
+            }
         }
 
         private async void RefreshAllDevices_Click(object sender, RoutedEventArgs e) => await RefreshAllDevicesAsync();
@@ -579,6 +610,8 @@ namespace DragonHub.App
             SetFooter(ok ? "Applied configuration to Redragon K630." : "Failed to apply configuration to Redragon K630.");
         }
 
+        private int _tickCounter;
+
         private void OnAnimTick()
         {
             if (_isClosing) return;
@@ -586,6 +619,8 @@ namespace DragonHub.App
                 KeyboardCanvas.InvalidateVisual();
             if (SystemView.Visibility == Visibility.Visible)
                 PollControllerState();
+            if (++_tickCounter % 30 == 0)
+                UpdateControllerHeaderPill();
 
             var preset = PresetCatalog.AllFactoryPresets.FirstOrDefault(p => p.Id == _kbdConfig.ActivePresetId);
             if (preset == null || preset.ExecutionMode != EffectExecutionMode.Software) return;
