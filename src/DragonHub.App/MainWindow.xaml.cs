@@ -103,21 +103,31 @@ namespace DragonHub.App
             };
             KeyboardCanvas.KeyClickedInPreview += keyId => _effectEngine.TriggerKeyImpulseById(keyId, _animClock.Elapsed.TotalSeconds);
             KbdColorPicker.ColorChanged += OnKeyboardColorChanged;
-            _keyboardHook.KeyPressed += vk => Dispatcher.InvokeAsync(() =>
+            _keyboardHook.KeyPressed += vk =>
             {
-                _effectEngine.TriggerKeyImpulse(vk, _animClock.Elapsed.TotalSeconds);
-                KeyboardCanvas.TriggerLiveKeyPress(vk);
-                var key = System.Windows.Input.KeyInterop.KeyFromVirtualKey(vk);
-                SysLiveKeyText.Text = $"Last Key Pressed: {key} (VK 0x{vk:X2})";
-            });
-            _mouseHook.MouseButtonChanged += (btn, down) => Dispatcher.InvokeAsync(() =>
+                if (_isClosing) return;
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (_isClosing) return;
+                    _effectEngine.TriggerKeyImpulse(vk, _animClock.Elapsed.TotalSeconds);
+                    KeyboardCanvas.TriggerLiveKeyPress(vk);
+                    var key = System.Windows.Input.KeyInterop.KeyFromVirtualKey(vk);
+                    SysLiveKeyText.Text = $"Last Key Pressed: {key} (VK 0x{vk:X2})";
+                });
+            };
+            _mouseHook.MouseButtonChanged += (btn, down) =>
             {
-                MouseCanvas.SetLivePressed(btn, down);
-                if (down) _sysPressedMouseButtons.Add(btn); else _sysPressedMouseButtons.Remove(btn);
-                var pos = PointToScreen(System.Windows.Input.Mouse.GetPosition(this));
-                string active = _sysPressedMouseButtons.Count == 0 ? "None" : string.Join(", ", _sysPressedMouseButtons.OrderBy(x => x).Select(x => $"K{x}"));
-                SysLiveMouseText.Text = $"Mouse Buttons: {active} | Cursor: ({(int)pos.X}, {(int)pos.Y})";
-            });
+                if (_isClosing) return;
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (_isClosing) return;
+                    MouseCanvas.SetLivePressed(btn, down);
+                    if (down) _sysPressedMouseButtons.Add(btn); else _sysPressedMouseButtons.Remove(btn);
+                    GetCursorPos(out var pt);
+                    string active = _sysPressedMouseButtons.Count == 0 ? "None" : string.Join(", ", _sysPressedMouseButtons.OrderBy(x => x).Select(x => $"K{x}"));
+                    SysLiveMouseText.Text = $"Mouse Buttons: {active} | Cursor: ({pt.X}, {pt.Y})";
+                });
+            };
 
             MouseCanvas.ButtonSelected += OnMouseCanvasButtonSelected;
         }
@@ -336,45 +346,83 @@ namespace DragonHub.App
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (msg == WM_DEVICECHANGE && wParam.ToInt32() == DBT_DEVNODES_CHANGED && _settings.AutoReconnect)
+            if (msg == WM_DEVICECHANGE && wParam.ToInt32() == DBT_DEVNODES_CHANGED && _settings.AutoReconnect && !_isClosing)
             {
+                _usbDebounceCts?.Cancel();
+                _usbDebounceCts?.Dispose();
+                _usbDebounceCts = new System.Threading.CancellationTokenSource();
+                var token = _usbDebounceCts.Token;
                 _ = Task.Run(async () =>
                 {
-                    await Task.Delay(350);
-                    await Dispatcher.InvokeAsync(RefreshAllDevicesAsync);
-                });
+                    try
+                    {
+                        await Task.Delay(450, token).ConfigureAwait(false);
+                        if (!token.IsCancellationRequested && !_isClosing)
+                            await Dispatcher.InvokeAsync(RefreshAllDevicesAsync);
+                    }
+                    catch (OperationCanceledException) { }
+                }, token);
             }
             return IntPtr.Zero;
         }
 
         private async Task RefreshAllDevicesAsync()
         {
-            SetFooter("Scanning USB HID devices...");
-            await _k630.ConnectAsync();
-            await _evofox.ConnectAsync();
-            UpdateControllerHeaderPill();
-            SetFooter("Device scan complete.");
-        }
-
-        private void UpdateControllerHeaderPill()
-        {
             try
             {
-                var info = XInputNative.DetectConnectedController(_controllerSlot);
-                if (info.IsConnected)
-                {
-                    ControllerStatusPill.Visibility = Visibility.Visible;
-                    ControllerStatusPillText.Text = $"Controller: {info.FamilyLabel} Connected";
-                }
-                else
-                {
-                    ControllerStatusPill.Visibility = Visibility.Collapsed;
-                }
+                SetFooter("Scanning USB HID devices...");
+                await _k630.ConnectAsync();
+                await _evofox.ConnectAsync();
+                _cachedControllerInfo = await Task.Run(() => XInputNative.DetectConnectedController(_controllerSlot));
+                ApplyControllerPillUi(_cachedControllerInfo);
+                SetFooter("Device scan complete.");
             }
-            catch
+            catch (Exception ex)
+            {
+                SetFooter($"Device scan error: {ex.Message}");
+            }
+        }
+
+        private void ApplyControllerPillUi(DetectedControllerInfo info)
+        {
+            if (info.IsConnected)
+            {
+                ControllerStatusPill.Visibility = Visibility.Visible;
+                ControllerStatusPillText.Text = $"Controller: {info.FamilyLabel} Connected";
+            }
+            else
             {
                 ControllerStatusPill.Visibility = Visibility.Collapsed;
             }
+        }
+
+        private void UpdateControllerHeaderPillFast()
+        {
+            try
+            {
+                bool anyXInput = false;
+                for (uint i = 0; i < 4; i++)
+                {
+                    if (XInputNative.XInputGetState(i, out _) == XInputNative.ERROR_SUCCESS)
+                    {
+                        anyXInput = true;
+                        break;
+                    }
+                }
+                if (anyXInput != _cachedControllerInfo.IsConnected)
+                {
+                    _ = Task.Run(() => XInputNative.DetectConnectedController(_controllerSlot))
+                        .ContinueWith(t =>
+                        {
+                            if (!t.IsFaulted && !_isClosing)
+                            {
+                                _cachedControllerInfo = t.Result;
+                                Dispatcher.InvokeAsync(() => ApplyControllerPillUi(_cachedControllerInfo));
+                            }
+                        });
+                }
+            }
+            catch { }
         }
 
         private async void RefreshAllDevices_Click(object sender, RoutedEventArgs e) => await RefreshAllDevicesAsync();
@@ -603,6 +651,14 @@ namespace DragonHub.App
         }
 
         private int _tickCounter;
+        private System.Threading.CancellationTokenSource? _usbDebounceCts;
+        private DetectedControllerInfo _cachedControllerInfo = new();
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int X; public int Y; }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out POINT lpPoint);
 
         private void OnAnimTick()
         {
@@ -612,7 +668,7 @@ namespace DragonHub.App
             if (ControllerView.Visibility == Visibility.Visible)
                 PollControllerState();
             if (++_tickCounter % 30 == 0)
-                UpdateControllerHeaderPill();
+                UpdateControllerHeaderPillFast();
 
             var preset = PresetCatalog.AllFactoryPresets.FirstOrDefault(p => p.Id == _kbdConfig.ActivePresetId);
             if (preset == null || preset.ExecutionMode != EffectExecutionMode.Software) return;
@@ -1174,12 +1230,12 @@ namespace DragonHub.App
         {
             try
             {
-                var info = XInputNative.DetectConnectedController(_controllerSlot);
+                var info = _cachedControllerInfo;
                 int res = XInputNative.XInputGetState((uint)_controllerSlot, out var state);
                 bool xinputOk = res == XInputNative.ERROR_SUCCESS;
-                ControllerCanvas.UpdateState(info.IsConnected, xinputOk ? state.Gamepad : default, info.Family);
-                ControllerStatusText.Text = info.IsConnected
-                    ? $"Detected: {info.FamilyLabel} · {info.DisplayName}" + (xinputOk ? $" · XInput Packet #{state.dwPacketNumber}" : " (HID Mode)")
+                ControllerCanvas.UpdateState(info.IsConnected || xinputOk, xinputOk ? state.Gamepad : default, info.Family);
+                ControllerStatusText.Text = (info.IsConnected || xinputOk)
+                    ? $"Detected: {(info.IsConnected ? info.FamilyLabel : "Xbox")} · {(info.IsConnected ? info.DisplayName : $"Controller (P{_controllerSlot + 1})")}" + (xinputOk ? $" · XInput Packet #{state.dwPacketNumber}" : " (HID Mode)")
                     : $"Slot {_controllerSlot + 1}: Not Connected (Plug in an Xbox or PlayStation controller)";
             }
             catch
