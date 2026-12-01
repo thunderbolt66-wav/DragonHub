@@ -95,8 +95,7 @@ namespace DragonHub.App.Controls
             geo.Freeze();
             if (anySector)
             {
-                dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(55, accentColor.R, accentColor.G, accentColor.B)),
-                    new Pen(accentBrush, 1.2), geo);
+                dc.DrawGeometry(Brushes.Transparent, new Pen(accentBrush, 1.4), geo);
             }
 
             // Live stick position dot

@@ -646,8 +646,8 @@
                             <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
+                                        <TextBlock x:Name="ControllerStickHealthText" DockPanel.Dock="Right" Text="Centers normally" FontSize="11" Foreground="{StaticResource StatusConnectedBrush}" Margin="10,0,0,0"/>
                                         <TextBlock Text="STICKS · CIRCULARITY &amp; DRIFT" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}"/>
-                                        <TextBlock x:Name="ControllerStickHealthText" DockPanel.Dock="Right" Text="Centers normally" FontSize="11" Foreground="{StaticResource StatusConnectedBrush}"/>
                                     </DockPanel>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
