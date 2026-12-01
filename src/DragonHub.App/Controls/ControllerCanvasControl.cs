@@ -10,6 +10,7 @@ namespace DragonHub.App.Controls
     {
         private XInputNative.XINPUT_GAMEPAD _state;
         private bool _connected;
+        private ControllerFamily _family = ControllerFamily.Xbox;
 
         public ControllerCanvasControl()
         {
@@ -17,10 +18,11 @@ namespace DragonHub.App.Controls
             MinHeight = 230;
         }
 
-        public void UpdateState(bool connected, XInputNative.XINPUT_GAMEPAD state)
+        public void UpdateState(bool connected, XInputNative.XINPUT_GAMEPAD state, ControllerFamily family = ControllerFamily.Xbox)
         {
             _connected = connected;
             _state = state;
+            _family = family == ControllerFamily.None ? ControllerFamily.Xbox : family;
             InvalidateVisual();
         }
 
@@ -52,20 +54,21 @@ namespace DragonHub.App.Controls
             dc.DrawRoundedRectangle(surfaceBrush, new Pen(borderBrush, 1.5), new Rect(left, top + ch * 0.14, cw, ch * 0.72), 34, 34);
 
             var btns = (XInputNative.GamepadButtons)_state.wButtons;
+            bool isPs = _family == ControllerFamily.PlayStation;
 
-            // LT & RT bars
-            DrawTrigger(dc, left + cw * 0.10, top, cw * 0.18, 16, "LT", _state.bLeftTrigger, accentBrush, borderBrush, textBrush, dpi);
-            DrawTrigger(dc, left + cw * 0.72, top, cw * 0.18, 16, "RT", _state.bRightTrigger, accentBrush, borderBrush, textBrush, dpi);
+            // LT/L2 & RT/R2 bars
+            DrawTrigger(dc, left + cw * 0.10, top, cw * 0.18, 16, isPs ? "L2" : "LT", _state.bLeftTrigger, accentBrush, borderBrush, textBrush, dpi);
+            DrawTrigger(dc, left + cw * 0.72, top, cw * 0.18, 16, isPs ? "R2" : "RT", _state.bRightTrigger, accentBrush, borderBrush, textBrush, dpi);
 
-            // LB & RB
-            DrawPill(dc, left + cw * 0.10, top + 20, cw * 0.18, 16, "LB", btns.HasFlag(XInputNative.GamepadButtons.LeftShoulder), accentBrush, borderBrush, textBrush, dpi);
-            DrawPill(dc, left + cw * 0.72, top + 20, cw * 0.18, 16, "RB", btns.HasFlag(XInputNative.GamepadButtons.RightShoulder), accentBrush, borderBrush, textBrush, dpi);
+            // LB/L1 & RB/R1
+            DrawPill(dc, left + cw * 0.10, top + 20, cw * 0.18, 16, isPs ? "L1" : "LB", btns.HasFlag(XInputNative.GamepadButtons.LeftShoulder), accentBrush, borderBrush, textBrush, dpi);
+            DrawPill(dc, left + cw * 0.72, top + 20, cw * 0.18, 16, isPs ? "R1" : "RB", btns.HasFlag(XInputNative.GamepadButtons.RightShoulder), accentBrush, borderBrush, textBrush, dpi);
 
             // Left Stick
-            DrawStick(dc, left + cw * 0.22, top + ch * 0.42, cw * 0.085, _state.sThumbLX, _state.sThumbLY, btns.HasFlag(XInputNative.GamepadButtons.LeftThumb), "L", accentBrush, borderBrush, textBrush, dpi);
+            DrawStick(dc, left + cw * 0.22, top + ch * 0.42, cw * 0.085, _state.sThumbLX, _state.sThumbLY, btns.HasFlag(XInputNative.GamepadButtons.LeftThumb), isPs ? "L3" : "L", accentBrush, borderBrush, textBrush, dpi);
 
             // Right Stick
-            DrawStick(dc, left + cw * 0.64, top + ch * 0.62, cw * 0.085, _state.sThumbRX, _state.sThumbRY, btns.HasFlag(XInputNative.GamepadButtons.RightThumb), "R", accentBrush, borderBrush, textBrush, dpi);
+            DrawStick(dc, left + cw * 0.64, top + ch * 0.62, cw * 0.085, _state.sThumbRX, _state.sThumbRY, btns.HasFlag(XInputNative.GamepadButtons.RightThumb), isPs ? "R3" : "R", accentBrush, borderBrush, textBrush, dpi);
 
             // D-Pad
             double dcx = left + cw * 0.36;
@@ -76,23 +79,29 @@ namespace DragonHub.App.Controls
             DrawPill(dc, dcx - ds * 1.5, dcy - ds / 2, ds, ds, "L", btns.HasFlag(XInputNative.GamepadButtons.DPadLeft), accentBrush, borderBrush, textBrush, dpi);
             DrawPill(dc, dcx + ds * 0.5, dcy - ds / 2, ds, ds, "R", btns.HasFlag(XInputNative.GamepadButtons.DPadRight), accentBrush, borderBrush, textBrush, dpi);
 
-            // Back / Start
-            DrawPill(dc, left + cw * 0.41, top + ch * 0.38, 22, 13, "BK", btns.HasFlag(XInputNative.GamepadButtons.Back), accentBrush, borderBrush, textBrush, dpi);
-            DrawPill(dc, left + cw * 0.53, top + ch * 0.38, 22, 13, "ST", btns.HasFlag(XInputNative.GamepadButtons.Start), accentBrush, borderBrush, textBrush, dpi);
+            // Back/Share & Start/Options
+            DrawPill(dc, left + cw * 0.41, top + ch * 0.38, 22, 13, isPs ? "SH" : "BK", btns.HasFlag(XInputNative.GamepadButtons.Back), accentBrush, borderBrush, textBrush, dpi);
+            DrawPill(dc, left + cw * 0.53, top + ch * 0.38, 22, 13, isPs ? "OP" : "ST", btns.HasFlag(XInputNative.GamepadButtons.Start), accentBrush, borderBrush, textBrush, dpi);
 
-            // ABXY
+            // ABXY vs PlayStation Symbols
             double acx = left + cw * 0.78;
             double acy = top + ch * 0.42;
-            DrawCircleBtn(dc, acx, acy - 18, 10, "Y", btns.HasFlag(XInputNative.GamepadButtons.Y), accentBrush, borderBrush, textBrush, dpi);
-            DrawCircleBtn(dc, acx, acy + 18, 10, "A", btns.HasFlag(XInputNative.GamepadButtons.A), accentBrush, borderBrush, textBrush, dpi);
-            DrawCircleBtn(dc, acx - 18, acy, 10, "X", btns.HasFlag(XInputNative.GamepadButtons.X), accentBrush, borderBrush, textBrush, dpi);
-            DrawCircleBtn(dc, acx + 18, acy, 10, "B", btns.HasFlag(XInputNative.GamepadButtons.B), accentBrush, borderBrush, textBrush, dpi);
+            DrawCircleBtn(dc, acx, acy - 18, 10, isPs ? "△" : "Y", btns.HasFlag(XInputNative.GamepadButtons.Y), accentBrush, borderBrush, textBrush, dpi);
+            DrawCircleBtn(dc, acx, acy + 18, 10, isPs ? "✕" : "A", btns.HasFlag(XInputNative.GamepadButtons.A), accentBrush, borderBrush, textBrush, dpi);
+            DrawCircleBtn(dc, acx - 18, acy, 10, isPs ? "□" : "X", btns.HasFlag(XInputNative.GamepadButtons.X), accentBrush, borderBrush, textBrush, dpi);
+            DrawCircleBtn(dc, acx + 18, acy, 10, isPs ? "○" : "B", btns.HasFlag(XInputNative.GamepadButtons.B), accentBrush, borderBrush, textBrush, dpi);
 
             if (!_connected)
             {
-                var ft = new FormattedText("No XInput Controller Detected (Preview Ready)", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, mutedBrush, dpi)
+                var ft = new FormattedText("No Controller Detected (Auto-detects Xbox & PlayStation)", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, mutedBrush, dpi)
                 { TextAlignment = TextAlignment.Center };
                 dc.DrawText(ft, new Point(left + cw / 2.0, top + ch * 0.90));
+            }
+            else
+            {
+                var badge = new FormattedText(isPs ? "PLAYSTATION LAYOUT" : "XBOX LAYOUT", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10, mutedBrush, dpi)
+                { TextAlignment = TextAlignment.Center };
+                dc.DrawText(badge, new Point(left + cw / 2.0, top + ch * 0.90));
             }
         }
 

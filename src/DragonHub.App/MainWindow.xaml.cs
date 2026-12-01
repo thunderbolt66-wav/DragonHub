@@ -360,20 +360,11 @@ namespace DragonHub.App
         {
             try
             {
-                int connectedSlot = -1;
-                for (uint i = 0; i < 4; i++)
-                {
-                    if (XInputNative.XInputGetState(i, out _) == XInputNative.ERROR_SUCCESS)
-                    {
-                        connectedSlot = (int)i;
-                        break;
-                    }
-                }
-
-                if (connectedSlot >= 0)
+                var info = XInputNative.DetectConnectedController(_controllerSlot);
+                if (info.IsConnected)
                 {
                     ControllerStatusPill.Visibility = Visibility.Visible;
-                    ControllerStatusPillText.Text = $"Controller: Connected (P{connectedSlot + 1})";
+                    ControllerStatusPillText.Text = $"Controller: {info.FamilyLabel} Connected";
                 }
                 else
                 {
@@ -1183,16 +1174,17 @@ namespace DragonHub.App
         {
             try
             {
+                var info = XInputNative.DetectConnectedController(_controllerSlot);
                 int res = XInputNative.XInputGetState((uint)_controllerSlot, out var state);
-                bool connected = res == XInputNative.ERROR_SUCCESS;
-                ControllerCanvas.UpdateState(connected, connected ? state.Gamepad : default);
-                ControllerStatusText.Text = connected
-                    ? $"Slot {_controllerSlot + 1}: Connected · Packet #{state.dwPacketNumber}"
-                    : $"Slot {_controllerSlot + 1}: Not Connected (Plug in an Xbox / XInput controller to test live)";
+                bool xinputOk = res == XInputNative.ERROR_SUCCESS;
+                ControllerCanvas.UpdateState(info.IsConnected, xinputOk ? state.Gamepad : default, info.Family);
+                ControllerStatusText.Text = info.IsConnected
+                    ? $"Detected: {info.FamilyLabel} · {info.DisplayName}" + (xinputOk ? $" · XInput Packet #{state.dwPacketNumber}" : " (HID Mode)")
+                    : $"Slot {_controllerSlot + 1}: Not Connected (Plug in an Xbox or PlayStation controller)";
             }
             catch
             {
-                ControllerStatusText.Text = "XInput unavailable on this system.";
+                ControllerStatusText.Text = "Controller detection unavailable on this system.";
             }
         }
 

@@ -1,8 +1,30 @@
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace DragonHub.Hardware.Native
 {
+    public enum ControllerFamily
+    {
+        None = 0,
+        Xbox = 1,
+        PlayStation = 2
+    }
+
+    public sealed class DetectedControllerInfo
+    {
+        public bool IsConnected { get; init; }
+        public ControllerFamily Family { get; init; }
+        public int XInputSlot { get; init; } = -1;
+        public string DisplayName { get; init; } = "No Controller";
+        public string FamilyLabel => Family switch
+        {
+            ControllerFamily.PlayStation => "PlayStation",
+            ControllerFamily.Xbox => "Xbox",
+            _ => "None"
+        };
+    }
+
     public static class XInputNative
     {
         public const int ERROR_SUCCESS = 0;
@@ -68,6 +90,87 @@ namespace DragonHub.Hardware.Native
 
         [DllImport("xinput1_4.dll", EntryPoint = "XInputGetBatteryInformation")]
         public static extern int XInputGetBatteryInformation(uint dwUserIndex, byte devType, out XINPUT_BATTERY_INFORMATION pBatteryInformation);
+
+        public static DetectedControllerInfo DetectConnectedController(int preferredSlot = 0)
+        {
+            // 1. Check HID gamepads/joysticks for Sony PlayStation vs Microsoft Xbox
+            var hidPads = HidNative.EnumerateHidInterfaces()
+                .Where(i => i.UsagePage == 0x0001 && (i.Usage == 0x0005 || i.Usage == 0x0004))
+                .ToList();
+
+            var sony = hidPads.FirstOrDefault(i =>
+                i.VendorId == 0x054C ||
+                i.Product.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
+                i.Product.Contains("DualShock", StringComparison.OrdinalIgnoreCase));
+
+            int activeSlot = -1;
+            if (XInputGetState((uint)Math.Clamp(preferredSlot, 0, 3), out _) == ERROR_SUCCESS)
+            {
+                activeSlot = Math.Clamp(preferredSlot, 0, 3);
+            }
+            else
+            {
+                for (uint s = 0; s < 4; s++)
+                {
+                    if (XInputGetState(s, out _) == ERROR_SUCCESS)
+                    {
+                        activeSlot = (int)s;
+                        break;
+                    }
+                }
+            }
+
+            if (sony != null)
+            {
+                string psName = sony.ProductId switch
+                {
+                    0x0CE6 => "DualSense (PS5)",
+                    0x0DF2 => "DualSense Edge (PS5)",
+                    0x09CC or 0x05C4 => "DualShock 4 (PS4)",
+                    0x0268 => "DualShock 3 (PS3)",
+                    _ => string.IsNullOrWhiteSpace(sony.Product) ? "PlayStation Controller" : sony.Product
+                };
+                return new DetectedControllerInfo
+                {
+                    IsConnected = true,
+                    Family = ControllerFamily.PlayStation,
+                    XInputSlot = activeSlot,
+                    DisplayName = psName
+                };
+            }
+
+            var xboxHid = hidPads.FirstOrDefault(i =>
+                i.VendorId == 0x045E ||
+                i.Product.Contains("Xbox", StringComparison.OrdinalIgnoreCase));
+
+            if (activeSlot >= 0 || xboxHid != null)
+            {
+                string xbName = xboxHid != null && !string.IsNullOrWhiteSpace(xboxHid.Product)
+                    ? xboxHid.Product
+                    : $"Xbox Controller (P{Math.Max(1, activeSlot + 1)})";
+                return new DetectedControllerInfo
+                {
+                    IsConnected = true,
+                    Family = ControllerFamily.Xbox,
+                    XInputSlot = activeSlot,
+                    DisplayName = xbName
+                };
+            }
+
+            if (hidPads.Count > 0)
+            {
+                var pad = hidPads[0];
+                return new DetectedControllerInfo
+                {
+                    IsConnected = true,
+                    Family = ControllerFamily.Xbox,
+                    XInputSlot = activeSlot,
+                    DisplayName = string.IsNullOrWhiteSpace(pad.Product) ? "Generic HID Gamepad" : pad.Product
+                };
+            }
+
+            return new DetectedControllerInfo { IsConnected = false, Family = ControllerFamily.None };
+        }
     }
 
     public static class SystemInputNative
