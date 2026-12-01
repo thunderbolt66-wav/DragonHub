@@ -83,6 +83,7 @@ namespace DragonHub.App
             SetupTimer();
 
             Loaded += MainWindow_Loaded;
+            ContentRendered += MainWindow_ContentRendered;
             Closing += MainWindow_Closing;
         }
 
@@ -169,6 +170,51 @@ namespace DragonHub.App
             _keyboardHook.SetEnabled(true);
             _mouseHook.SetEnabled(true);
             await RefreshAllDevicesAsync();
+        }
+
+        private async void MainWindow_ContentRendered(object? sender, EventArgs e)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int capIdx = Array.IndexOf(args, "--capture");
+            if (capIdx >= 0 && capIdx + 1 < args.Length)
+            {
+                await Task.Delay(500);
+                await CaptureAllTabsAsync(args[capIdx + 1]);
+                Application.Current.Shutdown();
+            }
+        }
+
+        private async Task CaptureAllTabsAsync(string outDir)
+        {
+            System.IO.Directory.CreateDirectory(outDir);
+            var tabs = new (System.Windows.Controls.RadioButton btn, string file)[]
+            {
+                (NavOverviewBtn, "01_overview.png"),
+                (NavKeyboardBtn, "02_keyboard_studio.png"),
+                (NavMouseBtn, "03_mouse_studio.png"),
+                (NavSystemBtn, "04_system_controller.png"),
+                (NavSettingsBtn, "05_settings_theme.png")
+            };
+
+            foreach (var (btn, file) in tabs)
+            {
+                btn.IsChecked = true;
+                await Task.Delay(350);
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+                var root = (FrameworkElement)Content;
+                int w = 1380;
+                int h = 860;
+                root.Measure(new Size(w, h));
+                root.Arrange(new Rect(0, 0, w, h));
+                root.UpdateLayout();
+                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(root);
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                using var fs = System.IO.File.Create(System.IO.Path.Combine(outDir, file));
+                enc.Save(fs);
+            }
+            NavOverviewBtn.IsChecked = true;
         }
 
         private void SystemEvents_UserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

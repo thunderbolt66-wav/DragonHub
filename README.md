@@ -44,6 +44,22 @@ powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\DragonHub\U
 
 ---
 
+## Screenshots
+
+| Device Overview | Redragon K630 RGB Studio |
+| :---: | :---: |
+| ![Device Overview](docs/screenshots/01_overview.png) | ![Keyboard Studio](docs/screenshots/02_keyboard_studio.png) |
+
+| EvoFox Blaze Mouse Studio | System & XInput Controller |
+| :---: | :---: |
+| ![Mouse Studio](docs/screenshots/03_mouse_studio.png) | ![System & Controller](docs/screenshots/04_system_controller.png) |
+
+| Settings & Theme Switcher |
+| :---: |
+| ![Settings & Theme](docs/screenshots/05_settings_theme.png) |
+
+---
+
 ## Documentation
 
 - [Project Architecture](Documentation/PROJECT_ARCHITECTURE.md)
