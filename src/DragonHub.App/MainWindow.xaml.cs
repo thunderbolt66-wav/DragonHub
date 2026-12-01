@@ -419,6 +419,7 @@ namespace DragonHub.App
             OverviewView.Visibility = tag == "Overview" ? Visibility.Visible : Visibility.Collapsed;
             KeyboardView.Visibility = tag == "Keyboard" ? Visibility.Visible : Visibility.Collapsed;
             MouseView.Visibility = tag == "Mouse" ? Visibility.Visible : Visibility.Collapsed;
+            ControllerView.Visibility = tag == "Controller" ? Visibility.Visible : Visibility.Collapsed;
             SystemView.Visibility = tag == "System" ? Visibility.Visible : Visibility.Collapsed;
             ProfilesView.Visibility = tag == "Profiles" ? Visibility.Visible : Visibility.Collapsed;
             SettingsView.Visibility = tag == "Settings" ? Visibility.Visible : Visibility.Collapsed;
@@ -617,7 +618,7 @@ namespace DragonHub.App
             if (_isClosing) return;
             if (KeyboardCanvas.HasActiveLiveFlashes)
                 KeyboardCanvas.InvalidateVisual();
-            if (SystemView.Visibility == Visibility.Visible)
+            if (ControllerView.Visibility == Visibility.Visible)
                 PollControllerState();
             if (++_tickCounter % 30 == 0)
                 UpdateControllerHeaderPill();

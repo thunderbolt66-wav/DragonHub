@@ -90,10 +90,16 @@
                                 <TextBlock Text="EvoFox Blaze · DPI &amp; Buttons" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="NavControllerBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Controller">
+                            <StackPanel>
+                                <TextBlock Text="Controller" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="XInput Gamepad · Sticks &amp; Rumble" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
                         <RadioButton x:Name="NavSystemBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="System">
                             <StackPanel>
-                                <TextBlock Text="System &amp; Pad" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="Inbuilt KB, Mouse &amp; Controller" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                                <TextBlock Text="System Input" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Inbuilt Keyboard &amp; Pointer" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavProfilesBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Profiles">
@@ -580,88 +586,86 @@
                     </Grid>
                 </Grid>
 
-                <!-- 3.5 SYSTEM & CONTROLLER VIEW -->
+                <!-- 3.5 CONTROLLER VIEW -->
+                <ScrollViewer x:Name="ControllerView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                    <StackPanel MaxWidth="980">
+                        <DockPanel Margin="0,0,0,18">
+                            <StackPanel>
+                                <TextBlock Text="Game Controller (XInput)" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="ControllerStatusText" Text="Checking XInput controller..." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <ComboBox x:Name="ControllerSlotCombo" DockPanel.Dock="Right" Width="130" VerticalAlignment="Center" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="ControllerSlotCombo_SelectionChanged">
+                                <ComboBoxItem Content="Slot 1 (P1)" Tag="0" IsSelected="True"/>
+                                <ComboBoxItem Content="Slot 2 (P2)" Tag="1"/>
+                                <ComboBoxItem Content="Slot 3 (P3)" Tag="2"/>
+                                <ComboBoxItem Content="Slot 4 (P4)" Tag="3"/>
+                            </ComboBox>
+                        </DockPanel>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,16">
+                            <controls:ControllerCanvasControl x:Name="ControllerCanvas" MinHeight="290"/>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="VIBRATION &amp; RUMBLE TEST" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Motor Intensity (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="ControllerRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="ControllerRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,14"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Test Rumble" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
+                                    <Button Content="Stop Vibration" Click="ControllerStopRumble_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3.6 SYSTEM INPUT VIEW -->
                 <ScrollViewer x:Name="SystemView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
-                    <StackPanel MaxWidth="1160">
-                        <TextBlock Text="Inbuilt Keyboard, Mouse &amp; Controller" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Live system input telemetry, Windows pointer/keyboard tuning, and XInput game controller diagnostics." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,20"/>
+                    <StackPanel MaxWidth="820">
+                        <TextBlock Text="Inbuilt Keyboard &amp; Pointer" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Live system input telemetry and Windows pointer/keyboard tuning." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,20"/>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="20"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Inbuilt Keyboard & Mouse Card -->
-                            <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
-                                <StackPanel>
-                                    <TextBlock Text="INBUILT KEYBOARD &amp; POINTER (WINDOWS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
-                                    <Border Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,14">
-                                        <StackPanel>
-                                            <TextBlock x:Name="SysLiveKeyText" Text="Last Key Pressed: —" FontSize="12.5" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="SysLiveMouseText" Text="Mouse Buttons: None | Cursor: (0, 0)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Windows Pointer Speed (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="SysMouseSpeedVal" DockPanel.Dock="Right" Text="10" FontSize="12"/>
-                                    </DockPanel>
-                                    <Slider x:Name="SysMouseSpeedSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Wheel Scroll Lines (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="SysScrollLinesVal" DockPanel.Dock="Right" Text="3" FontSize="12"/>
-                                    </DockPanel>
-                                    <Slider x:Name="SysScrollLinesSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Double-Click Time (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="SysDblClickVal" DockPanel.Dock="Right" Text="500 ms" FontSize="12"/>
-                                    </DockPanel>
-                                    <Slider x:Name="SysDblClickSlider" Minimum="150" Maximum="900" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Keyboard Repeat Speed (0–31)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="SysKbdSpeedVal" DockPanel.Dock="Right" Text="31" FontSize="12"/>
-                                    </DockPanel>
-                                    <Slider x:Name="SysKbdSpeedSlider" Minimum="0" Maximum="31" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,14"/>
-
-                                    <Button Content="Apply System Input Settings" Style="{StaticResource PrimaryButtonStyle}" Click="SysApplyInput_Click" HorizontalAlignment="Left"/>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- XInput Game Controller Card -->
-                            <Border Grid.Column="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,10">
-                                        <TextBlock Text="GAME CONTROLLER (XINPUT)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" VerticalAlignment="Center"/>
-                                        <ComboBox x:Name="ControllerSlotCombo" DockPanel.Dock="Right" Width="120" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="ControllerSlotCombo_SelectionChanged">
-                                            <ComboBoxItem Content="Slot 1 (P1)" Tag="0" IsSelected="True"/>
-                                            <ComboBoxItem Content="Slot 2 (P2)" Tag="1"/>
-                                            <ComboBoxItem Content="Slot 3 (P3)" Tag="2"/>
-                                            <ComboBoxItem Content="Slot 4 (P4)" Tag="3"/>
-                                        </ComboBox>
-                                    </DockPanel>
-                                    <TextBlock x:Name="ControllerStatusText" Text="Checking XInput controller..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                                    <Border Background="{DynamicResource BgInputBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
-                                        <controls:ControllerCanvasControl x:Name="ControllerCanvas"/>
-                                    </Border>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Rumble Vibration Test (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="ControllerRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
-                                    </DockPanel>
-                                    <Slider x:Name="ControllerRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,12"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="Test Rumble" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"/>
-                                        <Button Content="Stop Vibration" Click="ControllerStopRumble_Click"/>
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="INBUILT KEYBOARD &amp; POINTER (WINDOWS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
+                                <Border Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock x:Name="SysLiveKeyText" Text="Last Key Pressed: —" FontSize="12.5" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="SysLiveMouseText" Text="Mouse Buttons: None | Cursor: (0, 0)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
+                                </Border>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Windows Pointer Speed (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="SysMouseSpeedVal" DockPanel.Dock="Right" Text="10" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="SysMouseSpeedSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Wheel Scroll Lines (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="SysScrollLinesVal" DockPanel.Dock="Right" Text="3" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="SysScrollLinesSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Double-Click Time (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="SysDblClickVal" DockPanel.Dock="Right" Text="500 ms" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="SysDblClickSlider" Minimum="150" Maximum="900" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Keyboard Repeat Speed (0–31)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="SysKbdSpeedVal" DockPanel.Dock="Right" Text="31" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="SysKbdSpeedSlider" Minimum="0" Maximum="31" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,14"/>
+
+                                <Button Content="Apply System Input Settings" Style="{StaticResource PrimaryButtonStyle}" Click="SysApplyInput_Click" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
