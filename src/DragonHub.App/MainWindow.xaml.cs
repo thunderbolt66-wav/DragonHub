@@ -1246,16 +1246,34 @@ namespace DragonHub.App
 
         private void ControllerRumbleSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (_suppressUi || ControllerRumbleVal == null) return;
-            ControllerRumbleVal.Text = $"{(int)ControllerRumbleSlider.Value}%";
+            if (_suppressUi || ControllerLeftRumbleVal == null || ControllerRightRumbleVal == null) return;
+            ControllerLeftRumbleVal.Text = $"{(int)ControllerLeftRumbleSlider.Value}%";
+            ControllerRightRumbleVal.Text = $"{(int)ControllerRightRumbleSlider.Value}%";
+        }
+
+        private void ControllerTestLeftRumble_Click(object sender, RoutedEventArgs e)
+        {
+            ushort left = (ushort)Math.Clamp((int)(ControllerLeftRumbleSlider.Value / 100.0 * 65535), 0, 65535);
+            var vib = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = left, wRightMotorSpeed = 0 };
+            XInputNative.XInputSetState((uint)_controllerSlot, ref vib);
+            SetFooter($"Testing Left Motor ({(int)ControllerLeftRumbleSlider.Value}%) on Slot {_controllerSlot + 1}.");
+        }
+
+        private void ControllerTestRightRumble_Click(object sender, RoutedEventArgs e)
+        {
+            ushort right = (ushort)Math.Clamp((int)(ControllerRightRumbleSlider.Value / 100.0 * 65535), 0, 65535);
+            var vib = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = 0, wRightMotorSpeed = right };
+            XInputNative.XInputSetState((uint)_controllerSlot, ref vib);
+            SetFooter($"Testing Right Motor ({(int)ControllerRightRumbleSlider.Value}%) on Slot {_controllerSlot + 1}.");
         }
 
         private void ControllerTestRumble_Click(object sender, RoutedEventArgs e)
         {
-            ushort speed = (ushort)Math.Clamp((int)(ControllerRumbleSlider.Value / 100.0 * 65535), 0, 65535);
-            var vib = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = speed, wRightMotorSpeed = speed };
+            ushort left = (ushort)Math.Clamp((int)(ControllerLeftRumbleSlider.Value / 100.0 * 65535), 0, 65535);
+            ushort right = (ushort)Math.Clamp((int)(ControllerRightRumbleSlider.Value / 100.0 * 65535), 0, 65535);
+            var vib = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = left, wRightMotorSpeed = right };
             XInputNative.XInputSetState((uint)_controllerSlot, ref vib);
-            SetFooter($"Testing rumble at {(int)ControllerRumbleSlider.Value}% on Slot {_controllerSlot + 1}.");
+            SetFooter($"Testing Both Motors (L:{(int)ControllerLeftRumbleSlider.Value}% R:{(int)ControllerRightRumbleSlider.Value}%) on Slot {_controllerSlot + 1}.");
         }
 
         private void ControllerStopRumble_Click(object sender, RoutedEventArgs e)

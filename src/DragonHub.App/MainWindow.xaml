@@ -608,16 +608,25 @@
 
                         <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
                             <StackPanel>
-                                <TextBlock Text="VIBRATION &amp; RUMBLE TEST" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
+                                <TextBlock Text="VIBRATION &amp; RUMBLE TEST (LEFT &amp; RIGHT MOTORS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,12"/>
                                 <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Motor Intensity (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="ControllerRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                    <TextBlock Text="Left Motor — Low-Frequency Heavy Rumble (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="ControllerLeftRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
                                 </DockPanel>
-                                <Slider x:Name="ControllerRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,14"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="Test Rumble" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
-                                    <Button Content="Stop Vibration" Click="ControllerStopRumble_Click"/>
-                                </StackPanel>
+                                <Slider x:Name="ControllerLeftRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,10"/>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Right Motor — High-Frequency Crisp Rumble (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="ControllerRightRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                </DockPanel>
+                                <Slider x:Name="ControllerRightRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,14"/>
+
+                                <WrapPanel>
+                                    <Button Content="Test Left Motor" Click="ControllerTestLeftRumble_Click" Margin="0,0,8,6"/>
+                                    <Button Content="Test Right Motor" Click="ControllerTestRightRumble_Click" Margin="0,0,8,6"/>
+                                    <Button Content="Test Both Motors" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"/>
+                                    <Button Content="Stop Vibration" Click="ControllerStopRumble_Click" Margin="0,0,0,6"/>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
