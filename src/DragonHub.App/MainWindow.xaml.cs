@@ -653,6 +653,16 @@ namespace DragonHub.App
         private int _tickCounter;
         private System.Threading.CancellationTokenSource? _usbDebounceCts;
         private DetectedControllerInfo _cachedControllerInfo = new();
+        private readonly HashSet<int> _testedControllerButtons = new();
+        private int _ltPeakPct;
+        private int _rtPeakPct;
+
+        public sealed class ControllerButtonBadgeVm
+        {
+            public string Label { get; init; } = string.Empty;
+            public Brush BadgeBg { get; init; } = Brushes.Transparent;
+            public Brush BadgeFg { get; init; } = Brushes.Gray;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct POINT { public int X; public int Y; }
@@ -1233,14 +1243,127 @@ namespace DragonHub.App
                 var info = _cachedControllerInfo;
                 int res = XInputNative.XInputGetState((uint)_controllerSlot, out var state);
                 bool xinputOk = res == XInputNative.ERROR_SUCCESS;
-                ControllerCanvas.UpdateState(info.IsConnected || xinputOk, xinputOk ? state.Gamepad : default, info.Family);
+                var gp = xinputOk ? state.Gamepad : default;
+                ControllerCanvas.UpdateState(info.IsConnected || xinputOk, gp, info.Family);
+
                 ControllerStatusText.Text = (info.IsConnected || xinputOk)
-                    ? $"Detected: {(info.IsConnected ? info.FamilyLabel : "Xbox")} · {(info.IsConnected ? info.DisplayName : $"Controller (P{_controllerSlot + 1})")}" + (xinputOk ? $" · XInput Packet #{state.dwPacketNumber}" : " (HID Mode)")
+                    ? $"Detected: {(info.IsConnected ? info.FamilyLabel : "Xbox")} · {(info.IsConnected ? info.DisplayName : $"Controller (P{_controllerSlot + 1})")}" + (xinputOk ? $" · Packet #{state.dwPacketNumber}" : " (HID Mode)")
                     : $"Slot {_controllerSlot + 1}: Not Connected (Plug in an Xbox or PlayStation controller)";
+
+                // Sticks Circularity & Drift
+                LeftStickPlot.UpdateStick(gp.sThumbLX, gp.sThumbLY);
+                RightStickPlot.UpdateStick(gp.sThumbRX, gp.sThumbRY);
+                double lx = gp.sThumbLX / 32767.0, ly = gp.sThumbLY / 32767.0;
+                double rx = gp.sThumbRX / 32767.0, ry = gp.sThumbRY / 32767.0;
+                double lDrift = Math.Sqrt(lx * lx + ly * ly);
+                double rDrift = Math.Sqrt(rx * rx + ry * ry);
+                ControllerLeftStickCoords.Text = $"Left: {lx:0.00}, {ly:0.00}";
+                ControllerRightStickCoords.Text = $"Right: {rx:0.00}, {ry:0.00}";
+                ControllerLeftStickMetrics.Text = $"Err: {LeftStickPlot.GetCircularityErrorPercent():0.0}% · Mag: {lDrift:0.000}";
+                ControllerRightStickMetrics.Text = $"Err: {RightStickPlot.GetCircularityErrorPercent():0.0}% · Mag: {rDrift:0.000}";
+                ControllerStickHealthText.Text = (lDrift < 0.15 && rDrift < 0.15) ? "Centers normally" : "Active deflection";
+
+                // Triggers Travel
+                int ltPct = (int)Math.Round(gp.bLeftTrigger / 255.0 * 100);
+                int rtPct = (int)Math.Round(gp.bRightTrigger / 255.0 * 100);
+                if (ltPct > _ltPeakPct) _ltPeakPct = ltPct;
+                if (rtPct > _rtPeakPct) _rtPeakPct = rtPct;
+                ControllerLtBar.Value = ltPct;
+                ControllerRtBar.Value = rtPct;
+                ControllerLtText.Text = $"LT · Left Trigger: {ltPct}%";
+                ControllerRtText.Text = $"RT · Right Trigger: {rtPct}%";
+                ControllerLtPeakText.Text = $"Peak: {_ltPeakPct}%";
+                ControllerRtPeakText.Text = $"Peak: {_rtPeakPct}%";
+                ControllerTriggerBadge.Text = (_ltPeakPct >= 95 && _rtPeakPct >= 95) ? "Full travel" : ((_ltPeakPct > 0 || _rtPeakPct > 0) ? "Partial travel" : "Not tested");
+
+                // Raw Data
+                ControllerRawAxesText.Text = $"A0: {lx:0.0000}  A1: {ly:0.0000}  A2: {rx:0.0000}  A3: {ry:0.0000}";
+                ControllerRawBtnsText.Text = $"Buttons: 0x{gp.wButtons:X4} | LT: {gp.bLeftTrigger} | RT: {gp.bRightTrigger}";
+
+                // Tested Buttons Checklist (16 inputs: A,B,X,Y,LB,RB,LT,RT,View,Menu,L3,R3,Up,Down,Left,Right)
+                var b = (XInputNative.GamepadButtons)gp.wButtons;
+                bool[] activeStates =
+                {
+                    b.HasFlag(XInputNative.GamepadButtons.A),
+                    b.HasFlag(XInputNative.GamepadButtons.B),
+                    b.HasFlag(XInputNative.GamepadButtons.X),
+                    b.HasFlag(XInputNative.GamepadButtons.Y),
+                    b.HasFlag(XInputNative.GamepadButtons.LeftShoulder),
+                    b.HasFlag(XInputNative.GamepadButtons.RightShoulder),
+                    ltPct > 10,
+                    rtPct > 10,
+                    b.HasFlag(XInputNative.GamepadButtons.Back),
+                    b.HasFlag(XInputNative.GamepadButtons.Start),
+                    b.HasFlag(XInputNative.GamepadButtons.LeftThumb),
+                    b.HasFlag(XInputNative.GamepadButtons.RightThumb),
+                    b.HasFlag(XInputNative.GamepadButtons.DPadUp),
+                    b.HasFlag(XInputNative.GamepadButtons.DPadDown),
+                    b.HasFlag(XInputNative.GamepadButtons.DPadLeft),
+                    b.HasFlag(XInputNative.GamepadButtons.DPadRight)
+                };
+                for (int i = 0; i < activeStates.Length; i++)
+                {
+                    if (activeStates[i]) _testedControllerButtons.Add(i);
+                }
+
+                bool isPs = info.Family == ControllerFamily.PlayStation;
+                string[] labels = isPs
+                    ? new[] { "✕", "○", "□", "△", "L1", "R1", "L2", "R2", "SH", "OP", "L3", "R3", "↑", "↓", "←", "→" }
+                    : new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "L3", "R3", "↑", "↓", "←", "→" };
+
+                var list = new List<ControllerButtonBadgeVm>(16);
+                var testedBg = new SolidColorBrush(Color.FromRgb(46, 160, 67));
+                var idleBg = TryFindResource("BgElevatedBrush") as Brush ?? Brushes.Transparent;
+                var idleFg = TryFindResource("TextSecondaryBrush") as Brush ?? Brushes.Gray;
+                for (int i = 0; i < 16; i++)
+                {
+                    bool tested = _testedControllerButtons.Contains(i);
+                    list.Add(new ControllerButtonBadgeVm
+                    {
+                        Label = labels[i],
+                        BadgeBg = tested ? testedBg : idleBg,
+                        BadgeFg = tested ? Brushes.White : idleFg
+                    });
+                }
+                ControllerChecklistItems.ItemsSource = list;
+                ControllerTestedCountText.Text = $"{_testedControllerButtons.Count} / 16";
             }
             catch
             {
                 ControllerStatusText.Text = "Controller detection unavailable on this system.";
+            }
+        }
+
+        private void ControllerResetTest_Click(object sender, RoutedEventArgs e)
+        {
+            _testedControllerButtons.Clear();
+            _ltPeakPct = 0;
+            _rtPeakPct = 0;
+            LeftStickPlot.Reset();
+            RightStickPlot.Reset();
+            PollControllerState();
+            SetFooter("Reset controller test telemetry.");
+        }
+
+        private async void ControllerBurstRumble_Click(object sender, RoutedEventArgs e)
+        {
+            var vibOn = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = 52000, wRightMotorSpeed = 52000 };
+            var vibOff = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = 0, wRightMotorSpeed = 0 };
+            XInputNative.XInputSetState((uint)_controllerSlot, ref vibOn);
+            await Task.Delay(280);
+            XInputNative.XInputSetState((uint)_controllerSlot, ref vibOff);
+        }
+
+        private async void ControllerPulseRumble_Click(object sender, RoutedEventArgs e)
+        {
+            var vibOn = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = 35000, wRightMotorSpeed = 48000 };
+            var vibOff = new XInputNative.XINPUT_VIBRATION { wLeftMotorSpeed = 0, wRightMotorSpeed = 0 };
+            for (int i = 0; i < 3; i++)
+            {
+                XInputNative.XInputSetState((uint)_controllerSlot, ref vibOn);
+                await Task.Delay(140);
+                XInputNative.XInputSetState((uint)_controllerSlot, ref vibOff);
+                await Task.Delay(110);
             }
         }
 

@@ -587,49 +587,145 @@
                 </Grid>
 
                 <!-- 3.5 CONTROLLER VIEW -->
-                <ScrollViewer x:Name="ControllerView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
-                    <StackPanel MaxWidth="980">
-                        <DockPanel Margin="0,0,0,18">
-                            <StackPanel>
-                                <TextBlock Text="Game Controller (XInput)" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock x:Name="ControllerStatusText" Text="Checking XInput controller..." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-                            <ComboBox x:Name="ControllerSlotCombo" DockPanel.Dock="Right" Width="130" VerticalAlignment="Center" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="ControllerSlotCombo_SelectionChanged">
-                                <ComboBoxItem Content="Slot 1 (P1)" Tag="0" IsSelected="True"/>
-                                <ComboBoxItem Content="Slot 2 (P2)" Tag="1"/>
-                                <ComboBoxItem Content="Slot 3 (P3)" Tag="2"/>
-                                <ComboBoxItem Content="Slot 4 (P4)" Tag="3"/>
-                            </ComboBox>
-                        </DockPanel>
+                <ScrollViewer x:Name="ControllerView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="24,20">
+                    <Grid MaxWidth="1240">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,16">
-                            <controls:ControllerCanvasControl x:Name="ControllerCanvas" MinHeight="290"/>
+                        <!-- Left: Interactive Gamepad Tester + Tested Buttons Checklist -->
+                        <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Gamepad Tester" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="ControllerSlotCombo" Width="110" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="ControllerSlotCombo_SelectionChanged">
+                                            <ComboBoxItem Content="P1" Tag="0" IsSelected="True"/>
+                                            <ComboBoxItem Content="P2" Tag="1"/>
+                                            <ComboBoxItem Content="P3" Tag="2"/>
+                                            <ComboBoxItem Content="P4" Tag="3"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <Button DockPanel.Dock="Right" Content="Reset" Click="ControllerResetTest_Click" Padding="12,5"/>
+                                </DockPanel>
+
+                                <TextBlock DockPanel.Dock="Top" x:Name="ControllerStatusText" Text="Checking controller..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Buttons · One press counts as tested" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="ControllerTestedCountText" DockPanel.Dock="Right" Text="0 / 16" FontSize="11.5" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <ItemsControl x:Name="ControllerChecklistItems">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="8"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{Binding BadgeBg}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Margin="2" Padding="4,5">
+                                                    <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding BadgeFg}" HorizontalAlignment="Center"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <Border Background="{DynamicResource BgInputBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8">
+                                    <controls:ControllerCanvasControl x:Name="ControllerCanvas" MinHeight="330"/>
+                                </Border>
+                            </DockPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
-                            <StackPanel>
-                                <TextBlock Text="VIBRATION &amp; RUMBLE TEST (LEFT &amp; RIGHT MOTORS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,12"/>
-                                <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Left Motor — Low-Frequency Heavy Rumble (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="ControllerLeftRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
-                                </DockPanel>
-                                <Slider x:Name="ControllerLeftRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,10"/>
+                        <!-- Right: Sticks, Triggers, Raw Data, Rumble -->
+                        <StackPanel Grid.Column="2">
+                            <!-- Sticks Circularity & Drift -->
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock Text="STICKS · CIRCULARITY &amp; DRIFT" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}"/>
+                                        <TextBlock x:Name="ControllerStickHealthText" DockPanel.Dock="Right" Text="Centers normally" FontSize="11" Foreground="{StaticResource StatusConnectedBrush}"/>
+                                    </DockPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="ControllerLeftStickCoords" Text="Left: 0.00, 0.00" FontSize="11.5" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                            <controls:StickPlotControl x:Name="LeftStickPlot"/>
+                                            <TextBlock x:Name="ControllerLeftStickMetrics" Text="Err: 0.0% · Drift: 0.000" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="ControllerRightStickCoords" Text="Right: 0.00, 0.00" FontSize="11.5" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                            <controls:StickPlotControl x:Name="RightStickPlot"/>
+                                            <TextBlock x:Name="ControllerRightStickMetrics" Text="Err: 0.0% · Drift: 0.000" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
 
-                                <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Right Motor — High-Frequency Crisp Rumble (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="ControllerRightRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
-                                </DockPanel>
-                                <Slider x:Name="ControllerRightRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,14"/>
+                            <!-- Triggers Travel -->
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock Text="TRIGGERS · TRAVEL" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}"/>
+                                        <TextBlock x:Name="ControllerTriggerBadge" DockPanel.Dock="Right" Text="Not tested" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock x:Name="ControllerLtText" Text="LT · Left Trigger: 0%" FontSize="12"/>
+                                        <TextBlock x:Name="ControllerLtPeakText" DockPanel.Dock="Right" Text="Peak: 0%" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </DockPanel>
+                                    <ProgressBar x:Name="ControllerLtBar" Minimum="0" Maximum="100" Height="10" Margin="0,0,0,10" Background="{DynamicResource BgInputBrush}" Foreground="{StaticResource StatusConnectedBrush}" BorderThickness="0"/>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock x:Name="ControllerRtText" Text="RT · Right Trigger: 0%" FontSize="12"/>
+                                        <TextBlock x:Name="ControllerRtPeakText" DockPanel.Dock="Right" Text="Peak: 0%" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </DockPanel>
+                                    <ProgressBar x:Name="ControllerRtBar" Minimum="0" Maximum="100" Height="10" Background="{DynamicResource BgInputBrush}" Foreground="{StaticResource StatusConnectedBrush}" BorderThickness="0"/>
+                                </StackPanel>
+                            </Border>
 
-                                <WrapPanel>
-                                    <Button Content="Test Left Motor" Click="ControllerTestLeftRumble_Click" Margin="0,0,8,6"/>
-                                    <Button Content="Test Right Motor" Click="ControllerTestRightRumble_Click" Margin="0,0,8,6"/>
-                                    <Button Content="Test Both Motors" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"/>
-                                    <Button Content="Stop Vibration" Click="ControllerStopRumble_Click" Margin="0,0,0,6"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                            <!-- Raw Data -->
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="RAW DATA (B0–B15 · A0–A3)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,8"/>
+                                    <TextBlock x:Name="ControllerRawAxesText" Text="A0: 0.0000  A1: 0.0000  A2: 0.0000  A3: 0.0000" FontFamily="{DynamicResource MonoFont}" FontSize="11.5" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="ControllerRawBtnsText" Text="Buttons: 0x0000" FontFamily="{DynamicResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Rumble -->
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="RUMBLE MOTORS (LEFT &amp; RIGHT GRIPS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Left Grip — Low-Freq Heavy (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="ControllerLeftRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="ControllerLeftRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,8"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Right Grip — High-Freq Fast (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="ControllerRightRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="ControllerRightRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,10"/>
+
+                                    <WrapPanel>
+                                        <Button Content="Heavy (Left)" Click="ControllerTestLeftRumble_Click" Margin="0,0,6,6"/>
+                                        <Button Content="Light (Right)" Click="ControllerTestRightRumble_Click" Margin="0,0,6,6"/>
+                                        <Button Content="Burst" Click="ControllerBurstRumble_Click" Margin="0,0,6,6"/>
+                                        <Button Content="Pulse" Click="ControllerPulseRumble_Click" Margin="0,0,6,6"/>
+                                        <Button Content="Test Both" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,6"/>
+                                        <Button Content="Stop" Click="ControllerStopRumble_Click" Margin="0,0,0,6"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
                 </ScrollViewer>
 
                 <!-- 3.6 SYSTEM INPUT VIEW -->
