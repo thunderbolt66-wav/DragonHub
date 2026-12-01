@@ -12,3 +12,7 @@ find_*.ps1
 snap_*.ps1
 make_*.py
 render_*.py
+promo/frames/
+promo/audio.wav
+promo/still_*.png
+Installer/payload/

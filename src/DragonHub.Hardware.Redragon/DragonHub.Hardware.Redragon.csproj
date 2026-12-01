@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>DragonHub.Hardware.Redragon</RootNamespace>
+    <AssemblyName>DragonHub.Hardware.Redragon</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DragonHub.Core\DragonHub.Core.csproj" />
+    <ProjectReference Include="..\DragonHub.Hardware\DragonHub.Hardware.csproj" />
+  </ItemGroup>
+</Project>

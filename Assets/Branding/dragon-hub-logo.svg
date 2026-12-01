@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Dragon Hub: Precision Commercial Hardware Emblem -->
+  <!-- Chamfered graphite shield -->
+  <polygon points="148,36 364,36 476,148 476,364 364,476 148,476 36,364 36,148"
+           fill="#13161C" stroke="#2D3340" stroke-width="10"/>
+  <polygon points="160,56 352,56 456,160 456,352 352,456 160,456 56,352 56,160"
+           fill="none" stroke="#1E232D" stroke-width="3"/>
+
+  <!-- Left swept dragon wing / horn blade -->
+  <path d="M 244,104 C 194,108 140,142 108,196 C 148,184 184,186 212,202 C 166,220 132,256 118,302 C 154,282 188,278 218,288 L 244,234 Z"
+        fill="#EDF0F5"/>
+
+  <!-- Right swept dragon wing / horn blade (mirrored) -->
+  <path d="M 268,104 C 318,108 372,142 404,196 C 364,184 328,186 300,202 C 346,220 380,256 394,302 C 358,282 324,278 294,288 L 268,234 Z"
+        fill="#EDF0F5"/>
+
+  <!-- Central dragon crest & precision optical/key-switch core -->
+  <polygon points="256,126 286,214 256,264 226,214" fill="#D9383A"/>
+  <polygon points="256,284 294,344 256,408 218,344" fill="#EDF0F5"/>
+  <polygon points="256,312 272,344 256,374 240,344" fill="#D9383A"/>
+</svg>

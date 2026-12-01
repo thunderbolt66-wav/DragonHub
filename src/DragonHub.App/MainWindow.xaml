@@ -1,0 +1,777 @@
+﻿<Window x:Class="DragonHub.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DragonHub.App.Controls"
+        xmlns:rdControls="clr-namespace:RedDragon.App.Controls"
+        Title="Dragon Hub — Unified Peripheral Control Center"
+        Icon="Assets/dragon-hub-icon.ico"
+        Width="1380" Height="860"
+        MinWidth="1120" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBaseBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- TOP HEADER BAR -->
+        <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="18,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/dragon-hub-logo.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,12,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="DRAGON HUB" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="One Hub. Every Peripheral. Complete Control." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Live Hardware Status Pills -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="K630StatusPill" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="K630StatusDot" Width="8" Height="8" Fill="{StaticResource StatusDisconnectedBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="K630StatusPillText" Text="K630: Checking..." FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="EvoFoxStatusPill" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="EvoFoxStatusDot" Width="8" Height="8" Fill="{StaticResource StatusDisconnectedBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="EvoFoxStatusPillText" Text="EvoFox Blaze: Checking..." FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="RefreshAllDevicesBtn" Content="Refresh Devices" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshAllDevices_Click" Padding="12,5" FontSize="11.5"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN WORKSPACE -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT NAVIGATION RAIL -->
+            <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,16">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="WORKSPACE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,10"/>
+                        <RadioButton x:Name="NavOverviewBtn" Style="{StaticResource NavItemStyle}" IsChecked="True" Checked="NavRadio_Checked" Tag="Overview">
+                            <StackPanel>
+                                <TextBlock Text="Overview" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Connected Devices &amp; Status" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavKeyboardBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Keyboard">
+                            <StackPanel>
+                                <TextBlock Text="Keyboard" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Redragon K630 · 61-Key RGB" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavMouseBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Mouse">
+                            <StackPanel>
+                                <TextBlock Text="Mouse" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="EvoFox Blaze · DPI &amp; Buttons" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSystemBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="System">
+                            <StackPanel>
+                                <TextBlock Text="System &amp; Pad" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Inbuilt KB, Mouse &amp; Controller" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavProfilesBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Profiles">
+                            <StackPanel>
+                                <TextBlock Text="Profiles" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="Combined &amp; Device Configs" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSettingsBtn" Style="{StaticResource NavItemStyle}" Checked="NavRadio_Checked" Tag="Settings">
+                            <StackPanel>
+                                <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="App, Storage &amp; About" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="2,0">
+                        <StackPanel>
+                            <TextBlock Text="ACTIVE PROFILE" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="RailActiveProfileText" Text="Default (Unsaved)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                            <TextBlock x:Name="RailStorageModeText" Text="Data: %LocalAppData%\DragonHub" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- CONTENT PAGES -->
+            <Grid Grid.Column="1" Background="{DynamicResource BgBaseBrush}">
+
+                <!-- 1. OVERVIEW VIEW -->
+                <ScrollViewer x:Name="OverviewView" Visibility="Visible" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                    <StackPanel MaxWidth="1160">
+                        <TextBlock Text="Device Overview" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Real-time status and configuration summary for your connected peripherals." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,22"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- K630 Summary Card -->
+                            <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="22">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="KEYBOARD" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}"/>
+                                            <TextBlock Text="Redragon K630 RGB" FontSize="17.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="9,4" VerticalAlignment="Top">
+                                            <TextBlock x:Name="OverviewK630Badge" Text="Checking..." FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </Border>
+                                    </DockPanel>
+                                    <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,16"/>
+                                    <Grid Margin="0,0,0,18">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Hardware ID" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="OverviewK630Id" Text="VID 0x320F / PID 0x5000" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Active Lighting" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="OverviewK630Mode" Text="Per-Key Custom" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Polling Rate" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="OverviewK630Rate" Text="1000 Hz" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Onboard Slot" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="OverviewK630Slot" Text="Profile 1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                    </Grid>
+                                    <Button Content="Open Keyboard Studio" Click="OpenKeyboardTab_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- EvoFox Blaze Summary Card -->
+                            <Border Grid.Column="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="22">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="GAMING MOUSE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}"/>
+                                            <TextBlock Text="EvoFox Blaze Gaming Mouse" FontSize="17.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Border DockPanel.Dock="Right" Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="9,4" VerticalAlignment="Top">
+                                            <TextBlock x:Name="OverviewMouseBadge" Text="Checking..." FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </Border>
+                                    </DockPanel>
+                                    <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,16"/>
+                                    <Grid Margin="0,0,0,18">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="26"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Hardware ID" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="OverviewMouseId" Text="VID 0x30FA / PID 0x1440" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Active DPI" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="OverviewMouseDpi" Text="Stage 3 · 1600 DPI" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Polling Rate" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="OverviewMouseRate" Text="1000 Hz" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="RGB Mode" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="OverviewMouseLed" Text="DPI Breathing Effect" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                                    </Grid>
+                                    <Button Content="Open Mouse Studio" Click="OpenMouseTab_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Quick Profile Bar -->
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,20,0,0">
+                            <DockPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Unified Profile Switcher" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Apply saved Keyboard, Mouse, or Combined configurations in one click." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ComboBox x:Name="OverviewProfileCombo" Width="260" Style="{StaticResource DarkComboBoxStyle}" Margin="0,0,10,0"/>
+                                    <Button Content="Apply Profile" Style="{StaticResource PrimaryButtonStyle}" Click="OverviewApplyProfile_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. KEYBOARD VIEW (Redragon K630) -->
+                <Grid x:Name="KeyboardView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Keyboard Sub-Header -->
+                    <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="18,0">
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Redragon K630 RGB" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                                <RadioButton x:Name="KbdSubStudioBtn" Content="Lighting Studio" Style="{StaticResource ToggleChipStyle}" IsChecked="True" Checked="KbdSubTab_Checked" Tag="Studio" Margin="0,0,8,0"/>
+                                <RadioButton x:Name="KbdSubDiagBtn" Content="Diagnostics" Style="{StaticResource ToggleChipStyle}" Checked="KbdSubTab_Checked" Tag="Diag"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Slot:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                                <ComboBox x:Name="KbdSlotCombo" Width="105" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="KbdSlotCombo_SelectionChanged" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Profile 1" Tag="0"/>
+                                    <ComboBoxItem Content="Profile 2" Tag="1"/>
+                                    <ComboBoxItem Content="Profile 3" Tag="2"/>
+                                </ComboBox>
+                                <TextBlock Text="Polling:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                                <ComboBox x:Name="KbdPollingCombo" Width="100" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="KbdPollingCombo_SelectionChanged" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="125 Hz" Tag="0"/>
+                                    <ComboBoxItem Content="250 Hz" Tag="1"/>
+                                    <ComboBoxItem Content="500 Hz" Tag="2"/>
+                                    <ComboBoxItem Content="1000 Hz" Tag="3"/>
+                                </ComboBox>
+                                <Button x:Name="KbdUndoBtn" Content="Undo" Click="KbdUndo_Click" Margin="0,0,6,0"/>
+                                <Button x:Name="KbdRedoBtn" Content="Redo" Click="KbdRedo_Click" Margin="0,0,10,0"/>
+                                <Button Content="Apply to Keyboard" Click="KbdApply_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Keyboard Studio Content -->
+                    <Grid x:Name="KbdStudioPanel" Grid.Row="1" Margin="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="340"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: 61-Key Canvas + Zone Bar -->
+                        <Grid Grid.Column="0" Margin="0,0,16,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                                <rdControls:KeyboardCanvasControl x:Name="KeyboardCanvas"/>
+                            </Border>
+                            <Border Grid.Row="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,12,0,0">
+                                <DockPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="SELECT:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="11" FontWeight="SemiBold"/>
+                                        <Button Content="All (61)" Click="KbdSelectZone_Click" Tag="All" Margin="0,0,6,0"/>
+                                        <Button Content="WASD" Click="KbdSelectZone_Click" Tag="WASD" Margin="0,0,6,0"/>
+                                        <Button Content="Arrows" Click="KbdSelectZone_Click" Tag="Arrows" Margin="0,0,6,0"/>
+                                        <Button Content="Numbers" Click="KbdSelectZone_Click" Tag="Numbers" Margin="0,0,6,0"/>
+                                        <Button Content="Clear" Click="KbdSelectZone_Click" Tag="Clear"/>
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Assign Color to Selected" Click="KbdPaintSelected_Click" Margin="0,0,8,0"/>
+                                        <Button Content="Reset Lighting" Click="KbdResetLighting_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Right: Preset + Color + Sliders -->
+                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="LIGHTING EFFECT" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="KbdPresetCombo" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="KbdPresetCombo_SelectionChanged"/>
+                                        <TextBlock x:Name="KbdPresetModeBadge" Text="Hardware Mode" FontSize="11" Foreground="{DynamicResource AccentRedBrush}" Margin="0,8,0,2"/>
+                                        <TextBlock x:Name="KbdPresetDescText" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="PARAMETERS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="Brightness (0–4)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock x:Name="KbdBrightnessVal" DockPanel.Dock="Right" Text="4" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="KbdBrightnessSlider" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="KbdParam_Changed" Margin="0,0,0,10"/>
+
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="Speed (0–4)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock x:Name="KbdSpeedVal" DockPanel.Dock="Right" Text="2" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="KbdSpeedSlider" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="KbdParam_Changed" Margin="0,0,0,10"/>
+
+                                        <CheckBox x:Name="KbdColorfulCheck" Content="Spectrum / Colorful Mode" Checked="KbdCheck_Changed" Unchecked="KbdCheck_Changed" Margin="0,0,0,6"/>
+                                        <CheckBox x:Name="KbdDirectionLeftCheck" Content="Reverse Flow Direction (Left)" Checked="KbdCheck_Changed" Unchecked="KbdCheck_Changed"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="COLOR STUDIO" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                        <rdControls:HsvColorPicker x:Name="KbdColorPicker"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Keyboard Diagnostics Content -->
+                    <Grid x:Name="KbdDiagPanel" Grid.Row="1" Visibility="Collapsed" Margin="18">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="K630 Hardware Diagnostics" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="KbdDiagSummaryText" Text="Waiting for probe..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Background="{DynamicResource BgInputBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <TextBox x:Name="KbdDiagLogBox" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" TextWrapping="Wrap"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 3. MOUSE VIEW (EvoFox Blaze) -->
+                <Grid x:Name="MouseView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Mouse Sub-Header -->
+                    <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="18,0">
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="EvoFox Blaze Gaming Mouse" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                                <RadioButton x:Name="MouseSubDpiBtn" Content="DPI &amp; Performance" Style="{StaticResource ToggleChipStyle}" IsChecked="True" Checked="MouseSubTab_Checked" Tag="Dpi" Margin="0,0,8,0"/>
+                                <RadioButton x:Name="MouseSubButtonsBtn" Content="Buttons" Style="{StaticResource ToggleChipStyle}" Checked="MouseSubTab_Checked" Tag="Buttons" Margin="0,0,8,0"/>
+                                <RadioButton x:Name="MouseSubRgbBtn" Content="RGB Studio" Style="{StaticResource ToggleChipStyle}" Checked="MouseSubTab_Checked" Tag="Rgb" Margin="0,0,8,0"/>
+                                <RadioButton x:Name="MouseSubMacroBtn" Content="Macros" Style="{StaticResource ToggleChipStyle}" Checked="MouseSubTab_Checked" Tag="Macros" Margin="0,0,8,0"/>
+                                <RadioButton x:Name="MouseSubDiagBtn" Content="Diagnostics" Style="{StaticResource ToggleChipStyle}" Checked="MouseSubTab_Checked" Tag="Diag"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Profile:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                                <ComboBox x:Name="MouseSlotCombo" Width="115" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="MouseSlotCombo_SelectionChanged" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Office" Tag="0"/>
+                                    <ComboBoxItem Content="Game I" Tag="1"/>
+                                    <ComboBoxItem Content="Game II" Tag="2"/>
+                                    <ComboBoxItem Content="Media" Tag="3"/>
+                                </ComboBox>
+                                <Button Content="Apply to Mouse" Click="MouseApplyAll_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Mouse Main Grid -->
+                    <Grid Grid.Row="1" Margin="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="340"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Interactive Physical Mouse Diagram -->
+                        <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,16,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <TextBlock Text="HARDWARE LAYOUT (8 BUTTONS)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Click any physical button (K1–K8) to inspect or remap." FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="MouseSelectedBtnBanner" DockPanel.Dock="Bottom" Text="Selected: K1 — Left Click" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <controls:MouseCanvasControl x:Name="MouseCanvas"/>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Right: Sub-tab Panels -->
+                        <Grid Grid.Column="1">
+
+                            <!-- 3A. DPI & Performance -->
+                            <ScrollViewer x:Name="MouseDpiPanel" Visibility="Visible" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <TextBlock Text="POLLING RATE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="MousePoll125" Content="125 Hz" Style="{StaticResource ToggleChipStyle}" GroupName="MousePoll" Tag="0" Checked="MousePolling_Checked" Margin="0,0,10,0"/>
+                                                <RadioButton x:Name="MousePoll250" Content="250 Hz" Style="{StaticResource ToggleChipStyle}" GroupName="MousePoll" Tag="1" Checked="MousePolling_Checked" Margin="0,0,10,0"/>
+                                                <RadioButton x:Name="MousePoll500" Content="500 Hz" Style="{StaticResource ToggleChipStyle}" GroupName="MousePoll" Tag="2" Checked="MousePolling_Checked" Margin="0,0,10,0"/>
+                                                <RadioButton x:Name="MousePoll1000" Content="1000 Hz" Style="{StaticResource ToggleChipStyle}" GroupName="MousePoll" Tag="3" Checked="MousePolling_Checked"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <TextBlock Text="6-STAGE DPI CONTROL (200 – 4800 DPI)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                            <ItemsControl x:Name="MouseDpiStagesList">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,6">
+                                                            <DockPanel>
+                                                                <CheckBox IsChecked="{Binding Enabled}" Content="{Binding StageLabel}" Width="95" VerticalAlignment="Center" Checked="MouseDpiStage_Changed" Unchecked="MouseDpiStage_Changed"/>
+                                                                <ComboBox ItemsSource="{Binding AvailableDpi}" SelectedItem="{Binding DpiValue}" Width="115" Style="{StaticResource DarkComboBoxStyle}" Margin="8,0" SelectionChanged="MouseDpiValue_Changed"/>
+                                                                <Border Width="22" Height="16" CornerRadius="3" Background="{Binding ColorBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Margin="8,0" VerticalAlignment="Center"/>
+                                                                <Button DockPanel.Dock="Right" Content="{Binding ActiveButtonText}" Tag="{Binding StageIndex}" Click="MouseSetActiveDpi_Click" HorizontalAlignment="Right"/>
+                                                            </DockPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                                        <StackPanel>
+                                            <TextBlock Text="POINTER &amp; CLICK TUNING" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Mouse Sensitivity (1–11)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseSensValText" DockPanel.Dock="Right" Text="6" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseSensSlider" Minimum="1" Maximum="11" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="MousePerfSlider_Changed" Margin="0,0,0,10"/>
+
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Scroll Speed (1–11)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseScrollValText" DockPanel.Dock="Right" Text="3" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseScrollSlider" Minimum="1" Maximum="11" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="MousePerfSlider_Changed" Margin="0,0,0,10"/>
+
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Double Click Speed (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseDblClickValText" DockPanel.Dock="Right" Text="150 ms" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseDblClickSlider" Minimum="20" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="MousePerfSlider_Changed" Margin="0,0,0,10"/>
+
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Rapid Fire Interval (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseFireValText" DockPanel.Dock="Right" Text="50 ms" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseFireSlider" Minimum="10" Maximum="250" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="MousePerfSlider_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- 3B. Button Mapping -->
+                            <Border x:Name="MouseButtonsPanel" Visibility="Collapsed" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <TextBlock Text="Button Assignment" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <Button DockPanel.Dock="Right" Content="Restore Default Buttons" Click="MouseRestoreButtons_Click"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="MouseButtonEditHeader" Text="Editing K1 — Left Click" FontSize="13" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,12"/>
+                                    <TextBlock Text="Assigned Function" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <ComboBox x:Name="MouseButtonActionCombo" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="MouseButtonActionCombo_SelectionChanged" Margin="0,0,0,14"/>
+                                    <CheckBox x:Name="MouseButtonReactiveCheck" Content="Enable Reactive LED Flash on Button Press" Checked="MouseButtonReactive_Changed" Unchecked="MouseButtonReactive_Changed" Margin="0,0,0,14"/>
+                                    <TextBlock Text="Note: At least one button must remain assigned to Left Click." FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3C. Mouse RGB Studio -->
+                            <ScrollViewer x:Name="MouseRgbPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <TextBlock Text="EVOFOX BLAZE LIGHTING EFFECT (16 OFFICIAL MODES)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                            <ComboBox x:Name="MouseLedModeCombo" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="MouseLedModeCombo_SelectionChanged"/>
+                                            <TextBlock x:Name="MouseLedModeDesc" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,14"/>
+
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Brightness (0–4)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseLedBrightText" DockPanel.Dock="Right" Text="4" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseLedBrightSlider" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="MouseLedSlider_Changed" Margin="0,0,0,10"/>
+
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock Text="Speed (0–4)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="MouseLedSpeedText" DockPanel.Dock="Right" Text="2" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <Slider x:Name="MouseLedSpeedSlider" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="MouseLedSlider_Changed" Margin="0,0,0,10"/>
+
+                                            <TextBlock Text="Flow Direction" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                            <ComboBox x:Name="MouseLedDirectionCombo" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="MouseLedDirectionCombo_SelectionChanged">
+                                                <ComboBoxItem Content="Symmetry" Tag="0"/>
+                                                <ComboBoxItem Content="Clockwise" Tag="1"/>
+                                                <ComboBoxItem Content="Anti-Clockwise" Tag="2"/>
+                                                <ComboBoxItem Content="Two-Way" Tag="3"/>
+                                                <ComboBoxItem Content="Overwrite" Tag="4"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- 3D. Macros -->
+                            <Grid x:Name="MouseMacroPanel" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,12,0">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                            <TextBlock Text="SAVED MACROS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="New" Click="MouseMacroNew_Click" Margin="0,0,6,0"/>
+                                                <Button Content="Delete" Click="MouseMacroDelete_Click"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ListBox x:Name="MouseMacroListBox" SelectionChanged="MouseMacroListBox_SelectionChanged"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                            <TextBlock Text="MACRO EDITOR" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <TextBox x:Name="MouseMacroKeyBox" Width="90" Text="W" Margin="0,0,8,0"/>
+                                                <TextBox x:Name="MouseMacroDelayBox" Width="70" Text="25" Margin="0,0,8,0"/>
+                                                <Button Content="Add Key Press" Click="MouseMacroAddStep_Click" Margin="0,0,8,0"/>
+                                                <Button Content="Assign to Selected Button" Click="MouseMacroAssign_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ListBox x:Name="MouseMacroStepsList"/>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- 3E. Mouse Diagnostics -->
+                            <Grid x:Name="MouseDiagPanel" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="EvoFox Blaze Hardware Diagnostics" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock x:Name="MouseDiagSummaryText" Text="Waiting for probe..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Background="{DynamicResource BgInputBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                                    <TextBox x:Name="MouseDiagLogBox" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" TextWrapping="Wrap"/>
+                                </Border>
+                            </Grid>
+
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- 3.5 SYSTEM & CONTROLLER VIEW -->
+                <ScrollViewer x:Name="SystemView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                    <StackPanel MaxWidth="1160">
+                        <TextBlock Text="Inbuilt Keyboard, Mouse &amp; Controller" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Live system input telemetry, Windows pointer/keyboard tuning, and XInput game controller diagnostics." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,20"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Inbuilt Keyboard & Mouse Card -->
+                            <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="INBUILT KEYBOARD &amp; POINTER (WINDOWS)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" Margin="0,0,0,10"/>
+                                    <Border Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,14">
+                                        <StackPanel>
+                                            <TextBlock x:Name="SysLiveKeyText" Text="Last Key Pressed: —" FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="SysLiveMouseText" Text="Mouse Buttons: None | Cursor: (0, 0)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Windows Pointer Speed (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="SysMouseSpeedVal" DockPanel.Dock="Right" Text="10" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SysMouseSpeedSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Wheel Scroll Lines (1–20)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="SysScrollLinesVal" DockPanel.Dock="Right" Text="3" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SysScrollLinesSlider" Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Double-Click Time (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="SysDblClickVal" DockPanel.Dock="Right" Text="500 ms" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SysDblClickSlider" Minimum="150" Maximum="900" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Keyboard Repeat Speed (0–31)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="SysKbdSpeedVal" DockPanel.Dock="Right" Text="31" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SysKbdSpeedSlider" Minimum="0" Maximum="31" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SysInputSlider_Changed" Margin="0,0,0,14"/>
+
+                                    <Button Content="Apply System Input Settings" Style="{StaticResource PrimaryButtonStyle}" Click="SysApplyInput_Click" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- XInput Game Controller Card -->
+                            <Border Grid.Column="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock Text="GAME CONTROLLER (XINPUT)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedBrush}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="ControllerSlotCombo" DockPanel.Dock="Right" Width="120" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="ControllerSlotCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Slot 1 (P1)" Tag="0" IsSelected="True"/>
+                                            <ComboBoxItem Content="Slot 2 (P2)" Tag="1"/>
+                                            <ComboBoxItem Content="Slot 3 (P3)" Tag="2"/>
+                                            <ComboBoxItem Content="Slot 4 (P4)" Tag="3"/>
+                                        </ComboBox>
+                                    </DockPanel>
+                                    <TextBlock x:Name="ControllerStatusText" Text="Checking XInput controller..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+
+                                    <Border Background="{DynamicResource BgInputBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
+                                        <controls:ControllerCanvasControl x:Name="ControllerCanvas"/>
+                                    </Border>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Rumble Vibration Test (%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="ControllerRumbleVal" DockPanel.Dock="Right" Text="60%" FontSize="12"/>
+                                    </DockPanel>
+                                    <Slider x:Name="ControllerRumbleSlider" Minimum="0" Maximum="100" Value="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="ControllerRumbleSlider_Changed" Margin="0,0,0,12"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Test Rumble" Click="ControllerTestRumble_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"/>
+                                        <Button Content="Stop Vibration" Click="ControllerStopRumble_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 4. PROFILES VIEW -->
+                <Grid x:Name="ProfilesView" Visibility="Collapsed" Margin="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,16,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <TextBlock Text="Dragon Hub Profiles" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="New Combined" Click="ProfileNewCombined_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,6"/>
+                                    <Button Content="Duplicate" Click="ProfileDuplicate_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Rename" Click="ProfileRename_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Delete" Click="ProfileDelete_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Import" Click="ProfileImport_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Export" Click="ProfileExport_Click" Margin="0,0,6,6"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <ListBox x:Name="ProfilesListBox" SelectionChanged="ProfilesListBox_SelectionChanged"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="22">
+                        <StackPanel>
+                            <TextBlock x:Name="ProfileDetailTitle" Text="Select or create a profile" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="ProfileDetailScope" Text="" FontSize="12.5" Foreground="{DynamicResource AccentRedBrush}" Margin="0,4,0,12"/>
+                            <TextBlock x:Name="ProfileDetailSummary" Text="Profiles store Keyboard (K630) and Mouse (EvoFox Blaze) settings independently and apply them through each device's dedicated hardware adapter." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Save Current Device States to Selected" Click="ProfileSaveCurrent_Click" Margin="0,0,10,0"/>
+                                <Button Content="Activate Selected Profile" Click="ProfileActivate_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 5. SETTINGS VIEW -->
+                <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                    <StackPanel MaxWidth="820">
+                        <TextBlock Text="Settings &amp; About" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,18"/>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="APPEARANCE &amp; THEME" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="40"/>
+                                        <RowDefinition Height="40"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Theme Mode" VerticalAlignment="Center" FontSize="12.5"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SetThemeModeCombo" Width="220" HorizontalAlignment="Left" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="SettingTheme_Changed">
+                                        <ComboBoxItem Content="Follow System" Tag="System"/>
+                                        <ComboBoxItem Content="Dark" Tag="Dark"/>
+                                        <ComboBoxItem Content="Light" Tag="Light"/>
+                                    </ComboBox>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Accent Color" VerticalAlignment="Center" FontSize="12.5"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="SetAccentCombo" Width="220" HorizontalAlignment="Left" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="SettingTheme_Changed">
+                                        <ComboBoxItem Content="Cobalt Blue" Tag="Cobalt"/>
+                                        <ComboBoxItem Content="Emerald Green" Tag="Emerald"/>
+                                        <ComboBoxItem Content="Amber Gold" Tag="Amber"/>
+                                        <ComboBoxItem Content="Neutral Slate" Tag="Slate"/>
+                                        <ComboBoxItem Content="Crimson Red" Tag="Crimson"/>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="DEVICE DETECTION &amp; PREFERENCES" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+                                <CheckBox x:Name="SetAutoApplyCheck" Content="Auto-apply changes to hardware" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="SetAutoReconnectCheck" Content="Automatically reconnect on USB plug/unplug" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="SetSimFallbackCheck" Content="Allow simulation fallback when hardware is disconnected" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="SetForceSimCheck" Content="Force simulation mode (do not write to physical hardware)" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="SetFnLegendsCheck" Content="Show Fn secondary key legends on K630 canvas" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="STORAGE &amp; MAINTENANCE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="SettingsStoragePathText" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Open Dragon Hub Data Folder" Click="OpenStorageFolder_Click" Margin="0,0,10,0"/>
+                                    <Button Content="Reset Dragon Hub Preferences" Click="ResetPreferences_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="Assets/dragon-hub-logo.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,18,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="DRAGON HUB" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Version 1.0.0 · Published by Dragon Hub Project" FontSize="12" Foreground="{DynamicResource AccentRedBrush}" Margin="0,2,0,4"/>
+                                    <TextBlock Text="Unified Windows peripheral control for Redragon K630 RGB and EvoFox Blaze Gaming Mouse.&#x0a;Independent community software; not affiliated with Redragon or EvoFox." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- BOTTOM STATUS BAR -->
+        <Border Grid.Row="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,0">
+            <DockPanel VerticalAlignment="Center" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Right" Text="Dragon Hub v1.0.0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="12,0,0,0"/>
+                <TextBlock x:Name="FooterStatusText" Text="Ready." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

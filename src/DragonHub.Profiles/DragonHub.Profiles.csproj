@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DragonHub.Profiles</RootNamespace>
+    <AssemblyName>DragonHub.Profiles</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DragonHub.Core\DragonHub.Core.csproj" />
+  </ItemGroup>
+</Project>

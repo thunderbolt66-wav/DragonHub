@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DragonHub.Tests</RootNamespace>
+    <AssemblyName>DragonHub.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DragonHub.Core\DragonHub.Core.csproj" />
+    <ProjectReference Include="..\..\src\DragonHub.Hardware\DragonHub.Hardware.csproj" />
+    <ProjectReference Include="..\..\src\DragonHub.Hardware.Redragon\DragonHub.Hardware.Redragon.csproj" />
+    <ProjectReference Include="..\..\src\DragonHub.Hardware.EvoFox\DragonHub.Hardware.EvoFox.csproj" />
+    <ProjectReference Include="..\..\src\DragonHub.Profiles\DragonHub.Profiles.csproj" />
+  </ItemGroup>
+</Project>

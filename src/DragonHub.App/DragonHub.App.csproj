@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DragonHub</AssemblyName>
+    <RootNamespace>DragonHub.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\dragon-hub-icon.ico</ApplicationIcon>
+    <ApplicationTitle>Dragon Hub</ApplicationTitle>
+    <Product>Dragon Hub</Product>
+    <Company>Dragon Hub Project</Company>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\dragon-hub-icon.ico" />
+    <Resource Include="Assets\dragon-hub-logo.png" />
+    <Resource Include="Assets\evofox-blaze-mouse.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DragonHub.Core\DragonHub.Core.csproj" />
+    <ProjectReference Include="..\DragonHub.Hardware\DragonHub.Hardware.csproj" />
+    <ProjectReference Include="..\DragonHub.Hardware.Redragon\DragonHub.Hardware.Redragon.csproj" />
+    <ProjectReference Include="..\DragonHub.Hardware.EvoFox\DragonHub.Hardware.EvoFox.csproj" />
+    <ProjectReference Include="..\DragonHub.Profiles\DragonHub.Profiles.csproj" />
+  </ItemGroup>
+</Project>

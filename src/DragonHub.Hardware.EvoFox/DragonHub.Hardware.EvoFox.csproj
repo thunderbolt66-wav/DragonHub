@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DragonHub.Hardware.EvoFox</RootNamespace>
+    <AssemblyName>DragonHub.Hardware.EvoFox</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DragonHub.Core\DragonHub.Core.csproj" />
+    <ProjectReference Include="..\DragonHub.Hardware\DragonHub.Hardware.csproj" />
+  </ItemGroup>
+</Project>

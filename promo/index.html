@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dragon Hub — Product Launch Motion</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px; height: 720px; overflow: hidden;
+    background: #0F1114; color: #ECEFF4;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  #bg-bloom {
+    position: absolute; inset: -160px; pointer-events: none;
+    background:
+      radial-gradient(640px 440px at 30% 25%, rgba(47,129,247,0.16), transparent 70%),
+      radial-gradient(540px 420px at 78% 72%, rgba(217,56,58,0.12), transparent 70%);
+  }
+  #trail { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+  #world { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+
+  /* The ONE morphing shape */
+  #morph {
+    position: absolute;
+    background: #15181C;
+    border: 1.5px solid #2A313D;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.55);
+    overflow: hidden;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    padding: 28px 34px;
+    display: flex; flex-direction: column;
+    pointer-events: none;
+  }
+  .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    color: #2F81F7; text-transform: uppercase;
+  }
+  .h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #F2F5FA; }
+  .sub { font-size: 14px; color: #969FAD; margin-top: 4px; }
+
+  /* Intro */
+  .intro-wrap {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 14px;
+  }
+  .intro-logo { width: 88px; height: 88px; }
+
+  /* Overview */
+  .ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; flex: 1; }
+  .ov-card {
+    background: #1B1F25; border: 1px solid #2E3643; border-radius: 10px;
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #121519; border: 1px solid #2C3440; border-radius: 999px;
+    padding: 5px 11px; font-size: 12px; color: #DCE3EE; width: fit-content;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3FB950; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #969FAD; margin-top: 8px; }
+  .meta-row strong { color: #ECEFF4; font-weight: 600; }
+
+  /* Keyboard */
+  .kbd-grid {
+    margin-top: 16px; background: #101317; border: 1px solid #282F3A; border-radius: 10px;
+    padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .kbd-row { display: flex; gap: 6px; }
+  .key {
+    height: 38px; flex: 1; border-radius: 5px; background: #1B1F26;
+    border: 1px solid #303846; display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 600; color: #CFD6E2;
+  }
+  .key.wide { flex: 1.6; }
+  .key.space { flex: 5.5; }
+  .key.wasd { background: #1E2E47; border-color: #2F81F7; color: #FFFFFF; box-shadow: 0 0 14px rgba(47,129,247,0.35); }
+  .bar-wrap { margin-top: 14px; display: flex; align-items: center; gap: 14px; }
+  .slider-track { flex: 1; height: 6px; background: #242A34; border-radius: 99px; position: relative; }
+  .slider-fill { height: 100%; background: #2F81F7; border-radius: 99px; }
+  .slider-knob {
+    position: absolute; top: -5px; width: 16px; height: 16px; border-radius: 50%;
+    background: #ECEFF4; border: 2.5px solid #2F81F7; transform: translateX(-50%);
+  }
+
+  /* Mouse */
+  .mouse-wrap { display: grid; grid-template-columns: 230px 1fr; gap: 22px; margin-top: 14px; flex: 1; align-items: center; }
+  .mouse-img { width: 155px; justify-self: center; filter: drop-shadow(0 14px 28px rgba(0,0,0,0.65)); }
+  .dpi-list { display: flex; flex-direction: column; gap: 8px; }
+  .dpi-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; border-radius: 7px; background: #1B1F25; border: 1px solid #2B323E;
+    font-size: 13px;
+  }
+  .dpi-row.active { background: #16263D; border-color: #2F81F7; color: #FFFFFF; }
+  .rate-pills { display: flex; gap: 8px; margin-top: 12px; }
+  .rate-pill {
+    padding: 7px 14px; border-radius: 6px; background: #1B1F25; border: 1px solid #2D3440;
+    font-size: 12.5px; color: #969FAD;
+  }
+  .rate-pill.active { background: #2F81F7; border-color: #4894FF; color: #FFFFFF; font-weight: 600; }
+
+  /* Finale */
+  .finale-wrap {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 14px;
+  }
+  .finale-title { font-size: 44px; font-weight: 800; letter-spacing: 0.06em; color: #FFFFFF; }
+  .finale-tag { font-size: 16px; color: #969FAD; letter-spacing: 0.03em; }
+
+  /* HUD Cursor */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+  #cursor { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #cursor-pill {
+    position: absolute; left: 18px; top: 18px;
+    background: #2F81F7; color: #FFFFFF; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(47,129,247,0.4);
+  }
+  #ripple {
+    position: absolute; border-radius: 50%; border: 2px solid #2F81F7;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-bloom"></div>
+  <canvas id="trail" width="1280" height="720"></canvas>
+  <div id="world">
+    <div id="morph">
+      <!-- Scene 1: Intro Crest -->
+      <div class="scene" id="sc-intro">
+        <div class="intro-wrap">
+          <img class="intro-logo" src="dragon-hub-logo.png" alt="Dragon Hub"/>
+          <div class="tag">Introducing</div>
+          <div class="h1" style="font-size:36px;">DRAGON HUB</div>
+          <div class="sub">One Hub. Every Peripheral. Complete Control.</div>
+        </div>
+      </div>
+
+      <!-- Scene 2: Unified Overview -->
+      <div class="scene" id="sc-overview">
+        <div class="tag">Unified Hardware Discovery</div>
+        <div class="h1">Two Peripherals. One Native Hub.</div>
+        <div class="ov-grid">
+          <div class="ov-card">
+            <div>
+              <div class="pill"><span class="dot"></span>K630 Connected · FW 0105</div>
+              <div class="h1" style="font-size:21px;margin-top:12px;">Redragon K630 RGB</div>
+            </div>
+            <div>
+              <div class="meta-row"><span>Hardware ID</span><strong>VID 0x320F / PID 0x5000</strong></div>
+              <div class="meta-row"><span>Lighting</span><strong>61-Key Per-Key RGB</strong></div>
+              <div class="meta-row"><span>Polling Rate</span><strong>1000 Hz</strong></div>
+            </div>
+          </div>
+          <div class="ov-card">
+            <div>
+              <div class="pill"><span class="dot"></span>EvoFox Blaze · EEPROM 4088B</div>
+              <div class="h1" style="font-size:21px;margin-top:12px;">EvoFox Blaze Mouse</div>
+            </div>
+            <div>
+              <div class="meta-row"><span>Hardware ID</span><strong>VID 0x30FA / PID 0x1440</strong></div>
+              <div class="meta-row"><span>Active DPI</span><strong>Stage 3 · 1600 DPI</strong></div>
+              <div class="meta-row"><span>Polling Rate</span><strong>1000 Hz</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: K630 RGB Studio -->
+      <div class="scene" id="sc-kbd">
+        <div class="tag">Redragon K630 Studio</div>
+        <div class="h1">Per-Key RGB &amp; Live Keystroke Sync</div>
+        <div class="kbd-grid">
+          <div class="kbd-row">
+            <div class="key">Esc</div><div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key">0</div><div class="key">-</div><div class="key">=</div><div class="key wide">Bksp</div>
+          </div>
+          <div class="kbd-row">
+            <div class="key wide">Tab</div><div class="key">Q</div><div class="key wasd" id="k-w">W</div><div class="key">E</div><div class="key">R</div><div class="key">T</div><div class="key">Y</div><div class="key">U</div><div class="key">I</div><div class="key">O</div><div class="key">P</div><div class="key">[</div><div class="key">]</div><div class="key">\</div>
+          </div>
+          <div class="kbd-row">
+            <div class="key wide">Caps</div><div class="key wasd" id="k-a">A</div><div class="key wasd" id="k-s">S</div><div class="key wasd" id="k-d">D</div><div class="key">F</div><div class="key">G</div><div class="key">H</div><div class="key">J</div><div class="key">K</div><div class="key">L</div><div class="key">;</div><div class="key">'</div><div class="key wide">Enter</div>
+          </div>
+          <div class="kbd-row">
+            <div class="key wide">Shift</div><div class="key">Z</div><div class="key">X</div><div class="key">C</div><div class="key">V</div><div class="key">B</div><div class="key">N</div><div class="key">M</div><div class="key">,</div><div class="key">.</div><div class="key">/</div><div class="key wide">Shift</div>
+          </div>
+          <div class="kbd-row">
+            <div class="key">Ctrl</div><div class="key">Win</div><div class="key">Alt</div><div class="key space">Space</div><div class="key">Alt</div><div class="key">Fn</div><div class="key">Menu</div><div class="key">Ctrl</div>
+          </div>
+        </div>
+        <div class="bar-wrap">
+          <span style="font-size:12.5px;color:#969FAD;width:96px;">Brightness</span>
+          <div class="slider-track">
+            <div class="slider-fill" id="kbd-fill" style="width:50%;"></div>
+            <div class="slider-knob" id="kbd-knob" style="left:50%;"></div>
+          </div>
+          <span id="kbd-bval" style="font-size:13px;font-weight:700;width:36px;text-align:right;">4 / 4</span>
+        </div>
+      </div>
+
+      <!-- Scene 4: EvoFox Blaze Studio -->
+      <div class="scene" id="sc-mouse">
+        <div class="tag">EvoFox Blaze Studio</div>
+        <div class="h1">6-Stage DPI, 8 Buttons &amp; 1000 Hz Polling</div>
+        <div class="mouse-wrap">
+          <img class="mouse-img" src="evofox-blaze-mouse.png" alt="EvoFox Blaze"/>
+          <div>
+            <div class="dpi-list">
+              <div class="dpi-row"><span>Stage 2 · Precision</span><strong>1200 DPI</strong></div>
+              <div class="dpi-row" id="dpi-3"><span>Stage 3 · Balanced</span><strong>1600 DPI</strong></div>
+              <div class="dpi-row" id="dpi-5"><span>Stage 5 · Competitive</span><strong>3200 DPI</strong></div>
+            </div>
+            <div class="rate-pills">
+              <div class="rate-pill">125 Hz</div>
+              <div class="rate-pill">250 Hz</div>
+              <div class="rate-pill">500 Hz</div>
+              <div class="rate-pill active">1000 Hz</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 5: Finale -->
+      <div class="scene" id="sc-finale">
+        <div class="finale-wrap">
+          <img src="dragon-hub-logo.png" style="width:116px;height:116px;" alt="Dragon Hub"/>
+          <div class="finale-title">DRAGON HUB</div>
+          <div class="finale-tag">One Hub. Every Peripheral. Complete Control.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="ripple" style="opacity:0;"></div>
+    <div id="cursor">
+      <svg width="24" height="28" viewBox="0 0 24 28">
+        <path d="M2,2 L2,22 L7.5,17 L12,26 L15,24.5 L10.5,15.5 L18,15.5 Z"
+              fill="#FFFFFF" stroke="#0F1114" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <div id="cursor-pill">You</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+function stepR(tau, {w, z}) {
+  if (tau <= 0) return 0;
+  if (z >= 1) { const x = w * tau; return 1 - Math.exp(-x) * (1 + x); }
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z * w / wd) * Math.sin(wd * tau));
+}
+
+class Track {
+  constructor(v0) { this.v0 = v0; this.cur = v0; this.ev = []; }
+  to(t, v, sp) { if (v !== this.cur) { this.ev.push([t, v - this.cur, sp]); this.cur = v; } return this; }
+  at(t) { let v = this.v0; for (const [ti, d, sp] of this.ev) v += d * stepR(t - ti, sp); return v; }
+}
+
+function vis(t, tin, tout, dOut = 0.14) {
+  const e = stepR(t - tin, {w: 24, z: 1});
+  const x = tout == null ? 0 : clamp((t - tout) / dOut);
+  const xo = x * x;
+  return { o: e * (1 - xo), b: (1 - e) * 10 + xo * 10, dy: (1 - e) * 14 - xo * 10 };
+}
+
+const SP_BOX = {w: 18, z: 0.84};
+const SP_CAM = {w: 14, z: 1.0};
+const SP_CUR = {w: 20, z: 0.88};
+
+// 12.0s film (24 beats @ 120 BPM)
+const T = {
+  // Morphing container geometry
+  mx: new Track(410).to(1.7, 190, SP_BOX).to(4.7, 170, SP_BOX).to(7.7, 200, SP_BOX).to(10.0, 340, SP_BOX),
+  my: new Track(170).to(1.7, 130, SP_BOX).to(4.7, 105, SP_BOX).to(7.7, 130, SP_BOX).to(10.0, 160, SP_BOX),
+  mw: new Track(460).to(1.7, 900, SP_BOX).to(4.7, 940, SP_BOX).to(7.7, 880, SP_BOX).to(10.0, 600, SP_BOX),
+  mh: new Track(380).to(1.7, 460, SP_BOX).to(4.7, 510, SP_BOX).to(7.7, 460, SP_BOX).to(10.0, 400, SP_BOX),
+  mr: new Track(24).to(1.7, 14, SP_BOX).to(4.7, 14, SP_BOX).to(7.7, 14, SP_BOX).to(10.0, 22, SP_BOX),
+
+  // Camera subtle push/pull
+  cz: new Track(0).to(1.7, 0.03, SP_CAM).to(4.7, 0.06, SP_CAM).to(7.7, 0.05, SP_CAM).to(10.0, 0.0, SP_CAM),
+
+  // Cursor path
+  cx: new Track(980).to(1.3, 640, SP_CUR).to(2.4, 410, SP_CUR).to(4.4, 620, SP_CUR).to(5.6, 860, SP_CUR).to(7.4, 780, SP_CUR).to(8.5, 760, SP_CUR).to(9.8, 1080, SP_CUR),
+  cy: new Track(560).to(1.3, 420, SP_CUR).to(2.4, 380, SP_CUR).to(4.4, 575, SP_CUR).to(5.6, 575, SP_CUR).to(7.4, 340, SP_CUR).to(8.5, 425, SP_CUR).to(9.8, 600, SP_CUR),
+
+  // Brightness drag
+  bright: new Track(0.45).to(5.5, 1.0, {w: 22, z: 0.85}),
+};
+
+const CLICKS = [1.5, 5.2, 8.6];
+
+function applyScene(id, t, tin, tout) {
+  const el = document.getElementById(id);
+  const v = vis(t, tin, tout);
+  el.style.opacity = v.o;
+  el.style.filter = `blur(${v.b.toFixed(2)}px)`;
+  el.style.transform = `translateY(${v.dy.toFixed(1)}px)`;
+}
+
+function cursorAt(t) {
+  return { x: T.cx.at(t), y: T.cy.at(t) };
+}
+
+window.seek = function(t) {
+  const mx = T.mx.at(t), my = T.my.at(t), mw = T.mw.at(t), mh = T.mh.at(t), mr = T.mr.at(t);
+  const m = document.getElementById('morph');
+  m.style.left = mx + 'px';
+  m.style.top = my + 'px';
+  m.style.width = mw + 'px';
+  m.style.height = mh + 'px';
+  m.style.borderRadius = mr + 'px';
+
+  const z = Math.exp(T.cz.at(t));
+  document.getElementById('world').style.transform = `translate(640px,360px) scale(${z.toFixed(4)}) translate(-640px,-360px)`;
+
+  applyScene('sc-intro', t, 0.0, 1.65);
+  applyScene('sc-overview', t, 1.85, 4.65);
+  applyScene('sc-kbd', t, 4.85, 7.65);
+  applyScene('sc-mouse', t, 7.85, 9.95);
+  applyScene('sc-finale', t, 10.15, null);
+
+  // Keyboard brightness animation
+  const bf = clamp(T.bright.at(t)) * 100;
+  document.getElementById('kbd-fill').style.width = bf + '%';
+  document.getElementById('kbd-knob').style.left = bf + '%';
+  document.getElementById('kbd-bval').textContent = Math.round(bf / 25) + ' / 4';
+
+  // Mouse DPI switch at beat 8.6s
+  const dpi5 = document.getElementById('dpi-5');
+  const dpi3 = document.getElementById('dpi-3');
+  if (t >= 8.6) { dpi5.classList.add('active'); dpi3.classList.remove('active'); }
+  else { dpi3.classList.add('active'); dpi5.classList.remove('active'); }
+
+  // Cursor + velocity lean + click ripple
+  const c0 = cursorAt(t), cPrev = cursorAt(t - 0.016);
+  const vx = (c0.x - cPrev.x) / 0.016;
+  const lean = clamp(-vx * 0.004, -12, 12);
+  let pressScale = 1.0;
+  let rippleEl = document.getElementById('ripple');
+  rippleEl.style.opacity = 0;
+
+  for (const tc of CLICKS) {
+    const dt = t - tc;
+    if (dt >= 0 && dt < 0.4) {
+      pressScale = 1 - 0.16 * Math.exp(-Math.pow(dt / 0.045, 2));
+      const rp = dt / 0.4;
+      const rr = 6 + rp * 34;
+      rippleEl.style.left = (c0.x - rr) + 'px';
+      rippleEl.style.top = (c0.y - rr) + 'px';
+      rippleEl.style.width = (rr * 2) + 'px';
+      rippleEl.style.height = (rr * 2) + 'px';
+      rippleEl.style.opacity = (1 - rp).toFixed(2);
+    }
+  }
+  const curEl = document.getElementById('cursor');
+  curEl.style.transform = `translate(${c0.x.toFixed(1)}px, ${c0.y.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${pressScale.toFixed(3)})`;
+  curEl.style.opacity = t > 10.0 ? clamp(1 - (t - 10.0) / 0.3) : 1;
+
+  // Trail canvas
+  const canvas = document.getElementById('trail');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 1280, 720);
+  if (t <= 10.0) {
+    for (let k = 1; k <= 16; k++) {
+      const a = cursorAt(t - (k - 1) * 0.009);
+      const b = cursorAt(t - k * 0.009);
+      const alpha = (1 - k / 17) * 0.32;
+      ctx.strokeStyle = `rgba(47, 129, 247, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = Math.max(1, 5 * (1 - k / 17));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+  }
+};
+
+window.seek(0);
+window.__READY = true;
+</script>
+</body>
+</html>
