@@ -1,21 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Dragon Hub: Precision Commercial Hardware Emblem -->
-  <!-- Chamfered graphite shield -->
-  <polygon points="148,36 364,36 476,148 476,364 364,476 148,476 36,364 36,148"
-           fill="#13161C" stroke="#2D3340" stroke-width="10"/>
-  <polygon points="160,56 352,56 456,160 456,352 352,456 160,456 56,352 56,160"
-           fill="none" stroke="#1E232D" stroke-width="3"/>
-
-  <!-- Left swept dragon wing / horn blade -->
-  <path d="M 244,104 C 194,108 140,142 108,196 C 148,184 184,186 212,202 C 166,220 132,256 118,302 C 154,282 188,278 218,288 L 244,234 Z"
-        fill="#EDF0F5"/>
-
-  <!-- Right swept dragon wing / horn blade (mirrored) -->
-  <path d="M 268,104 C 318,108 372,142 404,196 C 364,184 328,186 300,202 C 346,220 380,256 394,302 C 358,282 324,278 294,288 L 268,234 Z"
-        fill="#EDF0F5"/>
-
-  <!-- Central dragon crest & precision optical/key-switch core -->
-  <polygon points="256,126 286,214 256,264 226,214" fill="#D9383A"/>
-  <polygon points="256,284 294,344 256,408 218,344" fill="#EDF0F5"/>
-  <polygon points="256,312 272,344 256,374 240,344" fill="#D9383A"/>
+  <!-- Dragon Hub: Keycap DH Monogram -->
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="#1A1E25" stroke="#3E4654" stroke-width="8"/>
+  <rect x="54" y="50" width="404" height="404" rx="68" fill="#12151A" stroke="#2C323E" stroke-width="5"/>
+  <!-- Top Cobalt LED bar -->
+  <rect x="112" y="84" width="288" height="20" rx="10" fill="#2F81F7"/>
+  <!-- Architectural DH Monogram -->
+  <polygon points="134,162 218,162 252,196 252,326 218,360 134,360" fill="#EEF2F8"/>
+  <polygon points="174,200 208,200 216,208 216,314 208,322 174,322" fill="#12151A"/>
+  <polygon points="272,162 310,162 310,242 342,242 342,162 380,162 380,360 342,360 342,278 310,278 310,360 272,360" fill="#EEF2F8"/>
+  <!-- Precision Cobalt dot -->
+  <circle cx="256" cy="394" r="14" fill="#2F81F7"/>
 </svg>
